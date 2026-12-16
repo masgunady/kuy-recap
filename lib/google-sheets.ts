@@ -1,5 +1,6 @@
 import { google } from "googleapis";
 import { normalizeNik } from "./nik-normalizer";
+import { doorKey } from "./door-name";
 
 const auth = new google.auth.GoogleAuth({
     credentials: {
@@ -53,7 +54,7 @@ export async function getDoorMapping() {
       const lineName = row[1]?.trim(); 
       
       if (doorName && lineName) {
-        mapping[doorName] = lineName;
+        mapping[doorKey(doorName)] = lineName;
       }
     });
 

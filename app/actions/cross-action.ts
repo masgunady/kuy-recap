@@ -3,6 +3,7 @@
 import Papa from "papaparse";
 import { getSecurityNiks, getDoorMapping } from "@/lib/google-sheets";
 import { normalizeNik } from "@/lib/nik-normalizer";
+import { doorKey } from "@/lib/door-name";
 
 // FUNGSI PINTAR: Mengecek apakah jam absensi masuk dalam rentang waktu yang dipilih
 function checkTimeRange(
@@ -63,7 +64,8 @@ export async function processCombinedCsv(formData: FormData) {
   function processRecord(doorName: string, nik: string) {
     if (!doorName || !nik) return;
 
-    const lineName = doorToLineMapping[doorName] || "Belum Terklasifikasi";
+    const lineName =
+      doorToLineMapping[doorKey(doorName)] || "Belum Terklasifikasi";
     const isJakarta = lineName.toUpperCase().includes("JAKARTA");
 
     totalHadir.add(nik);
