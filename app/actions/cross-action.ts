@@ -38,6 +38,45 @@ function checkTimeRange(
   }
 }
 
+type Tap = {
+  time: string;
+  sortKey: string;
+  source: "FR" | "Biostar";
+  door: string;
+  lineName: string;
+};
+
+type PersonRecord = { nik: string; name: string; taps: Tap[] };
+
+export type MultiLinePerson = {
+  nik: string;
+  name: string;
+  finalLine: string;
+  isSecurity: boolean;
+  taps: Omit<Tap, "sortKey">[];
+};
+
+// FR: "16/12/2026 07:49:18", Biostar: "2026-12-16 07:49:18".
+// Diubah ke "YYYYMMDDHHMMSS" supaya bisa dibandingkan antar-mesin.
+function toSortKey(timestamp: string): string {
+  const m = (timestamp ?? "")
+    .trim()
+    .match(/^(\d{1,4})[/-](\d{1,2})[/-](\d{1,4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  if (!m) return "";
+  const [, a, b, c] = m;
+  const [y, mo, d] = a.length === 4 ? [a, b, c] : [c, b, a];
+  const pad = (v: string | undefined, n: number) => (v ?? "0").padStart(n, "0");
+  return `${pad(y, 4)}${pad(mo, 2)}${pad(d, 2)}${pad(m[4], 2)}${pad(m[5], 2)}${pad(m[6], 2)}`;
+}
+
+// Urut naik menurut waktu. Jika waktu sama: Biostar dulu lalu FR (FR menang
+// sebagai tap "terakhir"), lalu nama Line agar hasil selalu konsisten.
+function compareTaps(a: Tap, b: Tap): number {
+  if (a.sortKey !== b.sortKey) return a.sortKey < b.sortKey ? -1 : 1;
+  if (a.source !== b.source) return a.source === "FR" ? 1 : -1;
+  return a.lineName.localeCompare(b.lineName);
+}
+
 export async function processCombinedCsv(formData: FormData) {
   const fileFr = formData.get("fileFr") as File;
   const fileBiostar = formData.get("fileBiostar") as File;
@@ -51,37 +90,36 @@ export async function processCombinedCsv(formData: FormData) {
   const validSecurityNiks = new Set(securityNiksArray);
   const doorToLineMapping = await getDoorMapping();
 
-  const totalHadir = new Set<string>();
-  const hadirJakarta = new Set<string>();
-  const hadirKarawang = new Set<string>();
+  // Setiap orang hanya dihitung di SATU Line: Line dari tap masuk terakhirnya.
+  // Tujuannya headcount "siapa ada di gedung mana", jadi jumlah per Line = total unik.
+  const people = new Map<string, PersonRecord>();
 
-  const totalSecurity = new Set<string>();
-  const securityJakarta = new Set<string>();
-  const securityKarawang = new Set<string>();
-
-  const lineMap: Record<string, Set<string>> = {};
-
-  function processRecord(doorName: string, nik: string) {
+  function processRecord(
+    doorName: string,
+    nik: string,
+    name: string,
+    timestamp: string,
+    source: "FR" | "Biostar",
+  ) {
     if (!doorName || !nik) return;
 
     const lineName =
       doorToLineMapping[doorKey(doorName)] || "Belum Terklasifikasi";
-    const isJakarta = lineName.toUpperCase().includes("JAKARTA");
 
-    totalHadir.add(nik);
-    if (isJakarta) hadirJakarta.add(nik);
-    else hadirKarawang.add(nik);
-
-    if (validSecurityNiks.has(nik)) {
-      totalSecurity.add(nik);
-      if (isJakarta) securityJakarta.add(nik);
-      else securityKarawang.add(nik);
+    let person = people.get(nik);
+    if (!person) {
+      person = { nik, name: "", taps: [] };
+      people.set(nik, person);
     }
-
-    if (!lineMap[lineName]) {
-      lineMap[lineName] = new Set<string>();
-    }
-    lineMap[lineName].add(nik);
+    // Nama FR diutamakan, selain itu pakai nama pertama yang ada
+    if (name && (!person.name || source === "FR")) person.name = name;
+    person.taps.push({
+      time: timestamp.trim(),
+      sortKey: toSortKey(timestamp),
+      source,
+      door: doorName,
+      lineName,
+    });
   }
 
   // BACA FILE FR
@@ -96,6 +134,9 @@ export async function processCombinedCsv(formData: FormData) {
         processRecord(
           row["Door"]?.trim(),
           normalizeNik(row["NIK (Cardholder)"]),
+          `${row["First name"] ?? ""} ${row["Last name"] ?? ""}`.trim(),
+          row["Event timestamp"],
+          "FR",
         );
       }
     }
@@ -116,13 +157,72 @@ export async function processCombinedCsv(formData: FormData) {
     ) {
       // FILTER RENTANG WAKTU
       if (checkTimeRange(row[0], startTime, endTime)) {
-        processRecord(row[1]?.trim(), normalizeNik(row[4]?.trim()));
+        processRecord(
+          row[1]?.trim(),
+          normalizeNik(row[4]?.trim()),
+          row[5]?.trim() ?? "",
+          row[0],
+          "Biostar",
+        );
       }
     }
   });
 
-  const lineStats = Object.keys(lineMap)
-    .map((line) => ({ lineName: line, total: lineMap[line].size }))
+  const totalHadir = new Set<string>();
+  const hadirJakarta = new Set<string>();
+  const hadirKarawang = new Set<string>();
+  const totalSecurity = new Set<string>();
+  const securityJakarta = new Set<string>();
+  const securityKarawang = new Set<string>();
+  const lineCount: Record<string, number> = {};
+  const multiLine: MultiLinePerson[] = [];
+
+  for (const person of people.values()) {
+    person.taps.sort(compareTaps);
+    const finalTap = person.taps[person.taps.length - 1];
+    const finalLine = finalTap.lineName;
+    const isJakarta = finalLine.toUpperCase().includes("JAKARTA");
+    const nik = person.nik;
+
+    totalHadir.add(nik);
+    if (isJakarta) hadirJakarta.add(nik);
+    else hadirKarawang.add(nik);
+
+    if (validSecurityNiks.has(nik)) {
+      totalSecurity.add(nik);
+      if (isJakarta) securityJakarta.add(nik);
+      else securityKarawang.add(nik);
+    }
+
+    lineCount[finalLine] = (lineCount[finalLine] ?? 0) + 1;
+
+    const lines = new Set(person.taps.map((t) => t.lineName));
+    if (lines.size > 1) {
+      multiLine.push({
+        nik,
+        name: person.name,
+        finalLine,
+        isSecurity: validSecurityNiks.has(nik),
+        taps: person.taps.map(({ time, source, door, lineName }) => ({
+          time,
+          source,
+          door,
+          lineName,
+        })),
+      });
+    }
+  }
+
+  multiLine.sort(
+    (a, b) =>
+      a.finalLine.localeCompare(b.finalLine) || a.nik.localeCompare(b.nik),
+  );
+
+  const lineStats = Object.keys(lineCount)
+    .map((line) => ({
+      lineName: line,
+      total: lineCount[line],
+    }))
     .sort((a, b) => a.lineName.localeCompare(b.lineName));
 
   return {
@@ -135,6 +235,7 @@ export async function processCombinedCsv(formData: FormData) {
       securityJakarta: securityJakarta.size,
       securityKarawang: securityKarawang.size,
       lineStats,
+      multiLine,
     },
   };
 }

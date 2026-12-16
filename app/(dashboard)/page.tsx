@@ -1,7 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { processCombinedCsv } from "@/app/actions/cross-action";
+import {
+  processCombinedCsv,
+  type MultiLinePerson,
+} from "@/app/actions/cross-action";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -10,6 +13,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableFooter,
   TableHead,
   TableHeader,
   TableRow,
@@ -25,6 +29,8 @@ import {
   Clock,
   ArrowRight,
   Sparkles,
+  Copy,
+  ChevronDown,
 } from "lucide-react";
 
 type CombinedStatsType = {
@@ -35,6 +41,7 @@ type CombinedStatsType = {
   securityJakarta: number;
   securityKarawang: number;
   lineStats: { lineName: string; total: number }[];
+  multiLine: MultiLinePerson[];
 };
 
 export default function KonsolidasiPage() {
@@ -320,17 +327,17 @@ export default function KonsolidasiPage() {
               </CardTitle>
             </CardHeader>
             <CardContent className="p-0">
-              <div className="max-h-[400px] overflow-auto relative w-full">
-                <Table className="w-full min-w-[400px]">
-                  <TableHeader className="bg-slate-50 sticky top-0 z-10 shadow-sm">
+              <div className="w-full overflow-x-auto">
+                <Table className="w-full min-w-[360px]">
+                  <TableHeader className="bg-slate-50">
                     <TableRow>
-                      <TableHead className="font-semibold w-12 text-center text-xs md:text-sm whitespace-nowrap">
+                      <TableHead className="font-semibold w-14 pl-6 text-xs md:text-sm whitespace-nowrap">
                         No
                       </TableHead>
                       <TableHead className="font-semibold text-xs md:text-sm whitespace-nowrap">
                         Area / Line
                       </TableHead>
-                      <TableHead className="font-semibold text-right text-xs md:text-sm whitespace-nowrap">
+                      <TableHead className="font-semibold text-right pr-6 text-xs md:text-sm whitespace-nowrap">
                         Jumlah Pegawai
                       </TableHead>
                     </TableRow>
@@ -339,24 +346,114 @@ export default function KonsolidasiPage() {
                     {stats.lineStats.map((line, i) => (
                       <TableRow
                         key={line.lineName}
-                        className="hover:bg-sky-50/30"
+                        className={`hover:bg-sky-100/60 ${i % 2 === 0 ? "bg-white" : "bg-sky-50/70"}`}
                       >
-                        <TableCell className="text-center text-muted-foreground text-xs md:text-sm">
+                        <TableCell className="pl-6 text-muted-foreground text-xs md:text-sm">
                           {i + 1}
                         </TableCell>
-                        <TableCell className="font-medium text-slate-700 text-xs md:text-sm whitespace-nowrap">
-                          {line.lineName}
+                        <TableCell className="min-w-[160px] py-2.5">
+                          <div className="font-medium text-slate-700 text-xs md:text-sm whitespace-nowrap">
+                            {line.lineName}
+                          </div>
                         </TableCell>
-                        <TableCell className="text-right text-sky-600 font-bold text-xs md:text-sm">
+                        <TableCell className="text-right pr-6 text-sky-600 font-bold text-sm md:text-base tabular-nums">
                           {line.total.toLocaleString()}
                         </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
+                  <TableFooter className="bg-slate-50">
+                    <TableRow>
+                      <TableCell />
+                      <TableCell className="font-semibold text-slate-700 text-xs md:text-sm">
+                        Total
+                      </TableCell>
+                      <TableCell className="text-right pr-6 font-bold text-slate-800 text-sm md:text-base tabular-nums">
+                        {stats.totalHadir.toLocaleString()}
+                      </TableCell>
+                    </TableRow>
+                  </TableFooter>
                 </Table>
               </div>
             </CardContent>
           </Card>
+
+          {/* PANEL: ABSEN DI LEBIH DARI SATU LINE */}
+          {stats.multiLine.length > 0 && (
+            <Card
+              id="multi-line"
+              className="border-sky-100 shadow-sm md:col-span-2 w-full overflow-hidden"
+            >
+              <CardHeader className="border-b bg-slate-50/50 py-3">
+                <CardTitle className="text-sm flex items-center gap-2">
+                  <Copy className="h-4 w-4 text-sky-500" />
+                  Absen di Lebih dari Satu Line ({stats.multiLine.length} orang)
+                </CardTitle>
+                <p className="text-xs text-muted-foreground">
+                  Pegawai berikut tercatat masuk di lebih dari satu Line. Agar
+                  tidak terhitung ganda, setiap pegawai hanya dihitung pada Line
+                  tempat absen masuk terakhirnya.
+                </p>
+              </CardHeader>
+              <CardContent className="p-0 divide-y max-h-[500px] overflow-auto">
+                {stats.multiLine.map((p, idx) => (
+                  <details
+                    key={p.nik}
+                    className={`group px-6 open:pb-2 ${idx % 2 === 0 ? "bg-white" : "bg-sky-50/70"}`}
+                  >
+                    <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-2 text-xs md:text-sm">
+                      <ChevronDown className="h-4 w-4 text-slate-400 transition-transform group-open:rotate-180" />
+                      <span className="font-mono text-muted-foreground">
+                        {p.nik}
+                      </span>
+                      <span className="font-medium text-slate-700 truncate">
+                        {p.name || "-"}
+                      </span>
+                      {p.isSecurity && (
+                        <span className="rounded bg-teal-100 px-1.5 text-[10px] font-semibold text-teal-700">
+                          Pengamanan
+                        </span>
+                      )}
+                      <span className="ml-auto whitespace-nowrap rounded bg-sky-100 px-2 py-0.5 text-[11px] font-semibold text-sky-700">
+                        Dihitung: {p.finalLine}
+                      </span>
+                    </summary>
+                    <Table className="mt-2 min-w-[420px]">
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead className="text-xs">Waktu</TableHead>
+                          <TableHead className="text-xs">Perangkat</TableHead>
+                          <TableHead className="text-xs">Lokasi</TableHead>
+                          <TableHead className="text-xs">Line</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {p.taps.map((t, i) => {
+                          const isFinal = i === p.taps.length - 1;
+                          return (
+                            <TableRow
+                              key={i}
+                              className={isFinal ? "bg-sky-50 font-semibold" : ""}
+                            >
+                              <TableCell className="text-xs whitespace-nowrap">
+                                {t.time}
+                              </TableCell>
+                              <TableCell className="text-xs">{t.source}</TableCell>
+                              <TableCell className="text-xs">{t.door}</TableCell>
+                              <TableCell className="text-xs whitespace-nowrap">
+                                {t.lineName}
+                                {isFinal && " ✓"}
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })}
+                      </TableBody>
+                    </Table>
+                  </details>
+                ))}
+              </CardContent>
+            </Card>
+          )}
         </div>
       )}
     </main>

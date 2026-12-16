@@ -46,9 +46,10 @@ Alur di halaman `/` ([page.tsx](app/(dashboard)/page.tsx)):
 |---|---|
 | **Hanya masuk** | FR: `Side == "Reader - In"` dan NIK terisi. Biostar: status `Verify Success` atau `Verify Success(Card Only)`, **dan** kolom arah = `masuk` (tidak peduli huruf besar/kecil), dan NIK terisi |
 | **Perangkat pulang tidak ikut rekap** | Bukan karena namanya mengandung "PULANG/OUT", tetapi karena arahnya `pulang`. Pada sample, 1.308 baris `masuk` Biostar **tidak ada satu pun** dari door berlabel PULANG/OUT. Kalau suatu door berlabel PULANG mengirim baris `masuk`, ia akan terhitung |
-| **Orang unik** | Dihitung unik per NIK (bukan jumlah tap), per kategori (total, Jakarta, Karawang, per Line, Pengamanan) |
+| **Orang unik** | Dihitung unik per NIK (bukan jumlah tap). Setiap orang dihitung **tepat satu kali** di semua kategori (total, Jakarta, Karawang, per Line, Pengamanan), lihat "Line final" di bawah |
+| **Line final** | Line dari **tap masuk terakhir** orang itu (FR dan Biostar digabung dan dibandingkan menurut waktu). Jika waktunya sama persis, FR menang, lalu nama Line sebagai pemutus. Alasan: tujuan rekap per Line adalah mengetahui berapa orang berada di gedung/Line itu (termasuk untuk mitigasi bencana), sehingga orang yang mampir lalu absen lagi di Line kerjanya tidak boleh terhitung di dua tempat |
 | **Normalisasi NIK** | Prefix huruf diubah ke angka lewat `prefixMap` di [nik-normalizer.ts](lib/nik-normalizer.ts) (`AC→25`, `Q→90`, `R→970`, dan seterusnya). Diterapkan pada NIK di CSV **dan** daftar master, sehingga NP berhuruf dari FR cocok dengan NP angka dari Biostar. NIK berawalan huruf yang tidak ada di `prefixMap` tidak berubah |
-| **Jakarta vs Karawang** | Jika nama Line mengandung "JAKARTA" maka Jakarta. **Selain itu Karawang**, termasuk Line yang belum terklasifikasi |
+| **Jakarta vs Karawang** | Ditentukan dari **Line final**. Jika nama Line mengandung "JAKARTA" maka Jakarta. **Selain itu Karawang**, termasuk Line yang belum terklasifikasi. Akibatnya Jakarta + Karawang selalu sama dengan Total, dan jumlah semua Line juga sama dengan Total |
 | **Pengamanan** | NIK ada di daftar master (sheet `BIOSTAR`) |
 | **Rentang jam** | Hanya jam yang dibandingkan sebagai `HH:MM` (detik diabaikan, batas akhir inklusif). Jika start > end dianggap shift malam (OR). **Tanggal tidak difilter** |
 | **Pemetaan door** | Pencocokan **persis** nama door ke sheet `PERANGKAT`. Door tak dikenal menjadi "Belum Terklasifikasi" |
@@ -112,6 +113,22 @@ Hasil aplikasi nyata dibandingkan dengan simulasi ulang logika (rentang 06:00–
 
 Kesimpulan: logika aplikasi sudah dipahami dengan benar, dan pencocokan nama door **wajib menormalisasi spasi**.
 
+### 4.5 Selisih jumlah per Line dengan Total (diperbaiki)
+
+Di aplikasi production, jumlah semua Line = **1.853** sedangkan kartu Total Pegawai In = **1.850** (selisih 3). Penyebabnya bukan galat hitung: Total memakai satu set NIK global, sedangkan tiap Line punya set sendiri, sehingga orang yang tap di dua Line terhitung di keduanya.
+
+Diverifikasi pada sample 16/12/2026 (Total 1.853, jumlah per Line 1.856, selisih 3 juga). Tiga orang yang tap di dua Line:
+
+| NP | Riwayat tap masuk | Line final |
+|---|---|---|
+| 6901 | 06:59 SDM (Biostar), 07:28 LINI A (Biostar dan FR) | LINI A |
+| 7223 | 07:43 MAKO (Biostar), 07:49 LINI A (FR) | LINI A |
+| 7048 | 07:28 PUSYANTEK (Biostar, 2x), 07:39 WTP (Biostar, 2x) | WTP |
+
+Ketiganya tap yang sah (berpindah area), bukan data rusak. Setelah aturan Line final: jumlah per Line = Total = 1.853; SDM 193 menjadi 192, PUSYANTEK 20 menjadi 19, MAKO 112 menjadi 111. Tidak ada door "Belum Terklasifikasi" pada sample ini.
+
+Implementasi: [cross-action.ts](app/actions/cross-action.ts) (tap dikumpulkan per NIK lalu diurutkan; format waktu FR `dd/mm/yyyy` dan Biostar `yyyy-mm-dd` diparse ke satu kunci) dan [page.tsx](app/(dashboard)/page.tsx) (panel daftar orang yang tap di lebih dari satu Line).
+
 ---
 
 ## 5. Temuan dan risiko pada aplikasi saat ini
@@ -125,7 +142,7 @@ Urut dari yang paling berdampak.
 | 3 | `getSecurityNiks` mengembalikan `undefined` saat error dan `getDoorMapping` mengembalikan `{}`. Error ditelan | Jika Google Sheets gagal diakses, Pengamanan menjadi 0 dan semua door "Belum Terklasifikasi", **tanpa peringatan** |
 | 4 | `next.config.ts` kosong, batas body server action default **1 MB** | CSV besar gagal di-upload dengan error tidak jelas |
 | 5 | Tidak ada filter tanggal | Untuk shift malam, CSV multi-hari tercampur |
-| 6 | Set unik per kategori | Jakarta + Karawang dan jumlah per Line bisa melebihi Total (satu orang tap di dua area). Bisa membingungkan pembaca laporan |
+| 6 | ~~Set unik per kategori~~ **Sudah diperbaiki**: orang dihitung hanya di Line final (tap terakhir). Lihat 4.5 | Dulu Jakarta + Karawang dan jumlah per Line bisa melebihi Total (satu orang tap di dua area) |
 | 7 | Parse Biostar berdasarkan indeks kolom, baris dengan format waktu rusak diloloskan, error ditampilkan lewat `alert()`, Sheets dibaca ulang setiap proses | Rapuh dan sulit di-debug |
 | 8 | Tidak ada autentikasi dan tidak ada test | Siapa pun yang tahu URL bisa memakai aplikasi. Refactor berisiko tanpa jaring pengaman |
 
@@ -146,6 +163,8 @@ Acuan hasil yang benar untuk pasangan CSV sample, rentang **06:00–10:59**, daf
 | JAKARTA | 258 |
 | BELUM DITENTUKAN | 127 |
 | Belum Terklasifikasi | 0 |
+
+> **Baseline ini dihitung dengan aturan lama (set unik per Line) dan harus dibuat ulang.** Angka Total, Pengamanan, dan nilai tabel per Line dapat bergeser 1 per orang yang tap di lebih dari satu Line. Jakarta/Karawang juga bergeser bila ada orang yang tap lintas kota. Data untuk membuat ulang baseline (daftar REV (1) dan perangkat gabungan) tidak ada di `docs/samples`, jadi belum dihitung. Sampai itu dikerjakan, pakai angka di bawah hanya sebagai referensi arah.
 
 Aturan uji untuk aplikasi baru: dengan input dan master data yang sama, hasilnya **harus identik**. Satu-satunya selisih yang sah terhadap aplikasi lama adalah LINI A 300 menjadi 475 dan Belum Terklasifikasi 185 menjadi 0, karena pencocokan nama sudah menormalisasi spasi.
 
@@ -236,7 +255,7 @@ Alasan snapshot: history harus tetap sama walau device dipindah Line atau karyaw
 - Zona waktu: timestamp CSV adalah waktu lokal tanpa offset. Simpan `report_date` dan jam sebagai nilai lokal, `created_at` sebagai `timestamptz`.
 - Format timestamp berbeda per mesin (FR hari/bulan/tahun, Biostar tahun-bulan-hari), jadi filter tanggal harus diparse per mesin.
 - Peringatan untuk file CSV duplikat (hash file), bukan blokir.
-- UI perlu menjelaskan mengapa Jakarta + Karawang atau jumlah per Line bisa melebihi Total.
+- ~~UI perlu menjelaskan mengapa Jakarta + Karawang atau jumlah per Line bisa melebihi Total.~~ Tidak lagi perlu, karena angkanya selalu konsisten. UI menampilkan panel orang yang tap di lebih dari satu Line (4.5).
 
 ### 8.8 History rekap
 
@@ -270,6 +289,7 @@ NIK, nama, dan data kehadiran adalah **data pribadi pegawai** (relevan dengan UU
 5. **Satu daftar karyawan pengamanan** dengan NIK ternormalisasi (angka). NP asli (berhuruf) disimpan sebagai informasi.
 6. **SMTP production** memakai Google App Password. Mailtrap hanya untuk development.
 7. Pengerjaan Supabase hanya untuk halaman `/`.
+8. **Satu orang, satu Line.** Orang dihitung di Line tap masuk terakhirnya (lihat bagian 3). Orang yang tap di lebih dari satu Line tetap ditampilkan di UI (panel dengan riwayat tap), supaya data janggal bisa diperiksa. Aturan ini wajib dibawa ke fungsi agregasi murni di fase 0.
 
 ---
 
@@ -298,6 +318,7 @@ Fase 3 dan 4 sengaja didahulukan sebelum forgot password karena langsung menyele
 4. Bagaimana `READER MOBILE` bekerja (apakah menghasilkan baris `masuk`)?
 5. Bagaimana tampilan orang di device berstatus `BELUM DITENTUKAN` pada pembagian Jakarta/Karawang (kategori ketiga atau tetap Karawang sementara)?
 6. Apakah perlu input tanggal untuk shift malam?
+7. Untuk mitigasi bencana, apakah tap **pulang** perlu ikut dipertimbangkan? Rekap hanya memakai tap masuk, sehingga orang yang sudah pulang tetap terhitung berada di Line terakhirnya.
 7. Apakah CSV mentah perlu disimpan, dan berapa lama history disimpan?
 8. Siapa saja user aplikasi dan apa saja rolenya? Siapa yang membuat akun?
 9. Target deploy (Vercel, VPS, lainnya)?
