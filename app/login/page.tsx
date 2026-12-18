@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { loginAction } from "@/app/actions/auth-actions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -54,6 +55,9 @@ export default function LoginPage() {
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
+              <Link href="/forgot-password" className="self-end text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                Lupa password?
+              </Link>
             </div>
             {state?.error && <p role="alert" className="text-sm text-red-600">{state.error}</p>}
             <Button type="submit" disabled={pending}>{pending ? "Memproses..." : "Masuk"}</Button>

@@ -100,9 +100,28 @@ export const users = pgTable(
     name: text("name").notNull(),
     role: userRoleEnum("role").notNull().default("operator"),
     isActive: boolean("is_active").notNull().default(true),
+    // Diisi saat password diganti lewat reset. Sesi JWT yang diterbitkan sebelum waktu ini ditolak.
+    passwordChangedAt: timestamp("password_changed_at", { withTimezone: true }),
     ...timestamps,
   },
   (t) => [uniqueIndex("users_email_uq").on(t.email)],
+);
+
+// Token reset password (Fase 6). Hanya hash SHA-256 yang disimpan, token mentah hanya ada di email.
+export const passwordResetTokens = pgTable(
+  "password_reset_tokens",
+  {
+    id: id(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("password_reset_tokens_hash_uq").on(t.tokenHash),
+    index("password_reset_tokens_user_idx").on(t.userId),
+  ],
 );
 
 // Penghitung percobaan login gagal untuk rate limit. Disimpan di Postgres karena counter in-memory

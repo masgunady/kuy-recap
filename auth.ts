@@ -6,13 +6,13 @@ import { db, users } from "@/lib/db";
 import { authConfig } from "./auth.config";
 import { canLogin } from "@/lib/auth/authorize";
 import { createLoginLimiter, loginKeys } from "@/lib/auth/rate-limit";
+import { refreshToken, type AppToken } from "@/lib/auth/session";
 import { pgAttemptStore } from "@/lib/auth/rate-limit-store";
 
 export class RateLimitedError extends CredentialsSignin {
   code = "rate_limited";
 }
 
-type AppToken = { id?: string; role?: string; isActive?: boolean };
 
 const limiter = createLoginLimiter(pgAttemptStore);
 // Hash tiruan supaya waktu respons email tak dikenal mirip dengan password salah.
@@ -50,23 +50,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   ],
   callbacks: {
     ...authConfig.callbacks,
-    // Dijalankan setiap auth() dipanggil di server: role dan is_active selalu dibaca ulang dari DB,
-    // jadi user yang dinonaktifkan langsung ditolak walau JWT masih berlaku. Gagal DB = ditolak.
-    async jwt({ token: rawToken, user }) {
-      const token = rawToken as typeof rawToken & AppToken;
-      if (user?.id) token.id = user.id;
-      if (!token.id) return token;
-      try {
+    // Dijalankan setiap auth() dipanggil di server: role, is_active, dan password_changed_at dibaca ulang dari DB.
+    // User nonaktif atau sesi yang terbit sebelum password diganti langsung ditolak. Gagal DB = ditolak.
+    async jwt({ token, user }) {
+      return refreshToken(token as typeof token & AppToken, user, async (id) => {
         const [row] = await db
-          .select({ role: users.role, isActive: users.isActive })
+          .select({ role: users.role, isActive: users.isActive, passwordChangedAt: users.passwordChangedAt })
           .from(users)
-          .where(eq(users.id, token.id));
-        token.role = row?.role;
-        token.isActive = row?.isActive === true;
-      } catch {
-        token.isActive = false;
-      }
-      return token;
+          .where(eq(users.id, id));
+        return row;
+      });
     },
     async session({ session, token: rawToken }) {
       const token = rawToken as typeof rawToken & AppToken;

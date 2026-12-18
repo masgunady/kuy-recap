@@ -43,9 +43,9 @@ Turunan dari [ANALYZE.md](ANALYZE.md) bagian 10. Diperbarui 2026-12-18.
 - [x] Peringatan CSV duplikat lewat hash file
 
 ## Fase 6: Forgot password
-- [ ] Tabel `password_reset_tokens`, token berhash, kedaluwarsa 30–60 menit
-- [ ] SMTP Google App Password lewat env var (Mailtrap hanya untuk dev)
-- [ ] Respons generik dan rate limit
+- [x] Tabel `password_reset_tokens`, token berhash, kedaluwarsa 30–60 menit
+- [x] SMTP Google App Password lewat env var (Mailtrap hanya untuk dev)
+- [x] Respons generik dan rate limit
 
 ## Fase 7: Penutupan
 - [ ] Jalankan hasil Sheets dan DB berdampingan sampai sama

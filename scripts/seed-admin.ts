@@ -4,6 +4,7 @@
 import { config } from "dotenv";
 import bcrypt from "bcryptjs";
 import { createInterface } from "node:readline";
+import { validatePassword } from "../lib/auth/password-policy";
 
 config({ path: ".env.local" });
 
@@ -22,7 +23,8 @@ async function main() {
   const role = process.env.ADMIN_ROLE === "operator" ? "operator" : "admin";
   const name = process.env.ADMIN_NAME?.trim() || "Admin";
   const password = process.env.ADMIN_PASSWORD || (await promptHidden("Password: "));
-  if (password.length < 12) throw new Error("Password minimal 12 karakter");
+  const bad = validatePassword(password);
+  if (bad) throw new Error(bad);
 
   const { db, users } = await import("../lib/db");
   const passwordHash = await bcrypt.hash(password, 12);
