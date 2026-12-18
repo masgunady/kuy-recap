@@ -127,58 +127,83 @@ function ConfirmDeactivate({
 
 function LineSection({ lines }: { lines: LineRow[] }) {
   const { pending, error, run, clear } = useRun();
+  const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<LineRow | null>(null);
   const [name, setName] = useState("");
   const [site, setSite] = useState<Site>("BELUM_DITENTUKAN");
   const [confirm, setConfirm] = useState<LineRow | null>(null);
 
-  function reset() {
+  function startAdd() {
+    clear();
     setEditing(null);
     setName("");
     setSite("BELUM_DITENTUKAN");
+    setOpen(true);
   }
   function startEdit(l: LineRow) {
+    clear();
     setEditing(l);
     setName(l.name);
     setSite(l.site);
+    setOpen(true);
   }
   function submit(e: React.FormEvent) {
     e.preventDefault();
     run(
       () => (editing ? updateLineAction(editing.id, { name, site }) : createLineAction({ name, site })),
-      reset,
+      () => setOpen(false),
     );
   }
 
   return (
     <Card className="border-sky-100 shadow-sm">
-      <CardHeader className="border-b bg-slate-50/50 py-3">
-        <CardTitle className="text-base">Line</CardTitle>
+      <CardHeader className="flex flex-row items-center justify-between border-b bg-slate-50/50 py-3">
+        <CardTitle className="text-base">Line ({lines.length})</CardTitle>
+        <Button size="sm" onClick={startAdd} className="bg-sky-600 hover:bg-sky-700 text-white">
+          Tambah Line
+        </Button>
       </CardHeader>
       <CardContent className="space-y-4 pt-4">
-        <form onSubmit={submit} className="grid gap-3 md:grid-cols-[1fr_200px_auto] items-end">
-          <div>
-            <Label htmlFor="line-name" className="mb-1 block text-xs">Nama Line</Label>
-            <Input id="line-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} required />
-          </div>
-          <div>
-            <Label htmlFor="line-site" className="mb-1 block text-xs">Site</Label>
-            <NativeSelect id="line-site" value={site} onChange={(e) => setSite(e.target.value as Site)}>
-              {(Object.keys(SITE_LABEL) as Site[]).map((s) => (
-                <option key={s} value={s}>{SITE_LABEL[s]}</option>
-              ))}
-            </NativeSelect>
-          </div>
-          <div className="flex gap-2">
-            <Button type="submit" disabled={pending} className="bg-sky-600 hover:bg-sky-700 text-white">
-              {editing ? "Simpan" : "Tambah Line"}
-            </Button>
-            {editing && (
-              <Button type="button" variant="outline" onClick={reset}>Batal</Button>
-            )}
-          </div>
-        </form>
-        {!confirm && <ErrorBox message={error} />}
+        {!open && !confirm && <ErrorBox message={error} />}
+        <Dialog open={open} onOpenChange={(o) => !pending && setOpen(o)}>
+          <DialogContent className="max-w-2xl p-0">
+            <form onSubmit={submit}>
+              <Card className="border-0 shadow-none">
+                <CardHeader>
+                  <DialogHeader>
+                    <DialogTitle>{editing ? "Ubah Line" : "Tambah Line"}</DialogTitle>
+                    <DialogDescription>
+                      Site menentukan apakah orang di Line ini dihitung Jakarta, Karawang, atau Belum ditentukan pada rekap.
+                    </DialogDescription>
+                  </DialogHeader>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid gap-4 md:grid-cols-3">
+                    <div className="md:col-span-2">
+                      <Label htmlFor="line-name" className="mb-1 block text-xs">Nama Line</Label>
+                      <Input id="line-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} required />
+                    </div>
+                    <div>
+                      <Label htmlFor="line-site" className="mb-1 block text-xs">Site</Label>
+                      <NativeSelect id="line-site" value={site} onChange={(e) => setSite(e.target.value as Site)}>
+                        {(Object.keys(SITE_LABEL) as Site[]).map((s) => (
+                          <option key={s} value={s}>{SITE_LABEL[s]}</option>
+                        ))}
+                      </NativeSelect>
+                    </div>
+                  </div>
+                  <ErrorBox message={open ? error : null} />
+                  <DialogFooter>
+                    <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={pending}>Batal</Button>
+                    <Button type="submit" disabled={pending} className="bg-sky-600 hover:bg-sky-700 text-white">
+                      {pending ? "Menyimpan…" : editing ? "Simpan" : "Tambah Line"}
+                    </Button>
+                  </DialogFooter>
+                </CardContent>
+              </Card>
+            </form>
+          </DialogContent>
+        </Dialog>
         <ConfirmDeactivate
           target={confirm ? { kind: "Line", name: confirm.name } : null}
           pending={pending}
