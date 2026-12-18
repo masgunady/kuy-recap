@@ -3,6 +3,7 @@
 import { existsSync, readFileSync } from "fs";
 import { describe, expect, it } from "vitest";
 import { computeRecap } from "@/lib/recap";
+import { BASELINE } from "./baseline-expected";
 
 const dir = "docs/samples/";
 const files = ["absensi-fr.csv", "absensi-biostar.csv", "sheet-snapshot.json"];
@@ -25,30 +26,12 @@ function run(startTime: string, endTime: string) {
 }
 
 describe.skipIf(!available)("baseline sample 16/12/2026", () => {
-  it("06:00-10:59", () => {
-    const { r, lines } = run("06:00", "10:59");
-    expect(r).toMatchObject({
-      totalHadir: 1822, hadirJakarta: 258, hadirKarawang: 1564,
-      totalSecurity: 121, securityJakarta: 10, securityKarawang: 111,
+  for (const [name, b] of Object.entries(BASELINE)) {
+    it(name, () => {
+      const { r, lines } = run(b.start, b.end);
+      expect(r).toMatchObject(b.totals);
+      expect(lines).toEqual(b.lines);
+      if (b.multiLine) expect(r.multiLine.map((p) => p.nik).sort()).toEqual(b.multiLine);
     });
-    expect(lines).toEqual({
-      "LINI A": 480, "LINI B": 228, SDM: 190, TASGANU: 159, "PITA CUKAI": 143,
-      UGAM: 120, MAKO: 104, DAFASUM: 59, UTILITAS: 32, PUSYANTEK: 19,
-      BML: 19, WTP: 6, LSP: 5, JAKARTA: 258,
-    });
-    expect(r.multiLine.map((p) => p.nik).sort()).toEqual(["6901", "7048", "7223"]);
-  });
-
-  it("00:00-23:59", () => {
-    const { r, lines } = run("00:00", "23:59");
-    expect(r).toMatchObject({
-      totalHadir: 1853, hadirJakarta: 268, hadirKarawang: 1585,
-      totalSecurity: 128, securityJakarta: 10, securityKarawang: 118,
-    });
-    expect(lines).toEqual({
-      "LINI A": 482, "LINI B": 229, SDM: 192, TASGANU: 159, "PITA CUKAI": 143,
-      UGAM: 120, MAKO: 111, DAFASUM: 68, UTILITAS: 32, PUSYANTEK: 19,
-      BML: 19, WTP: 6, LSP: 5, JAKARTA: 268,
-    });
-  });
+  }
 });

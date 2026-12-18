@@ -14,11 +14,11 @@ Turunan dari [ANALYZE.md](ANALYZE.md) bagian 10. Diperbarui 2026-12-18.
 - [x] Jangan telan error Google Sheets (tampilkan error, bukan angka 0)
 
 ## Fase 1: Supabase
-- [ ] Pilih ORM (Drizzle atau Prisma) dan siapkan migrasi
-- [ ] Skema: `lines`, `devices`, `security_employees`
-- [ ] Skrip migrasi karyawan (REV (1), sheet BIOSTAR) dan device (sheet PERANGKAT terbaru)
-- [ ] Kunci device: FR pakai kode `Fnnn`, Biostar pakai nama lokasi tanpa `[nn]` yang dinormalisasi
-- [ ] Bandingkan hasil DB dengan baseline pada CSV yang sama
+- [x] Pilih ORM (Drizzle atau Prisma) dan siapkan migrasi
+- [x] Skema: `lines`, `devices`, `security_employees`
+- [x] Skrip migrasi karyawan (REV (1), sheet BIOSTAR) dan device (sheet PERANGKAT terbaru)
+- [x] Kunci device: FR pakai kode `Fnnn`, Biostar pakai nama lokasi tanpa `[nn]` yang dinormalisasi
+- [x] Bandingkan hasil DB dengan baseline pada CSV yang sama
 
 ## Fase 2: Auth
 - [ ] Tabel `users`, NextAuth Credentials, role `admin` dan `operator`
