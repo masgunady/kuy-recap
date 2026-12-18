@@ -14,54 +14,46 @@ const auth = new google.auth.GoogleAuth({
 
 const sheets = google.sheets({version: "v4", auth});
 
-export async function getSecurityNiks(sheetname: "MORPHO" | "BIOSTAR"){
+export async function getSecurityNiks(sheetname: "MORPHO" | "BIOSTAR"): Promise<string[]> {
+  let rows: string[][] | null | undefined;
   try {
-
     const response = await sheets.spreadsheets.values.get({
       spreadsheetId: process.env.GOOGLE_SHEET_ID,
-      range: `${sheetname}!A:A`
+      range: `${sheetname}!A:A`,
     });
-
-
-    const rows = response.data.values
-    if(!rows){
-      return [];
-    }
-
-
-    return rows.map((row) => row[0]?.trim()).filter((val) => val && val.toLowerCase() !== "np").map((val) => normalizeNik(val));
+    rows = response.data.values;
   } catch (error) {
     console.error(`Gagal mengambil data dari Sheet ${sheetname}:`, error);
+    throw new Error(`Gagal membaca daftar personel pengamanan dari Google Sheets (${sheetname}).`);
   }
+
+  return (rows ?? [])
+    .map((row) => row[0]?.trim())
+    .filter((val) => val && val.toLowerCase() !== "np")
+    .map((val) => normalizeNik(val));
 }
 
-export async function getDoorMapping() {
+export async function getDoorMapping(): Promise<Record<string, string>> {
+  let rows: string[][] | null | undefined;
   try {
     const response = await sheets.spreadsheets.values.get({
       spreadsheetId: process.env.GOOGLE_SHEET_ID,
-      range:`PERANGKAT!A:B`,
+      range: `PERANGKAT!A:B`,
     });
-
-    const rows = response.data.values;
-    if (!rows) return {}
-
-    const mapping: Record<string, string> = {}
-
-    rows.forEach((row, index) => {
-      if (index === 0 && row[0]?.toLowerCase() === "door") return; 
-      
-      const doorName = row[0]?.trim();
-      const lineName = row[1]?.trim(); 
-      
-      if (doorName && lineName) {
-        mapping[doorKey(doorName)] = lineName;
-      }
-    });
-
-    return mapping;
+    rows = response.data.values;
   } catch (error) {
     console.error("Gagal mengambil data mapping perangkat:", error);
-    return{}
+    throw new Error("Gagal membaca pemetaan perangkat dari Google Sheets (PERANGKAT).");
   }
-}
 
+  const mapping: Record<string, string> = {};
+  (rows ?? []).forEach((row, index) => {
+    if (index === 0 && row[0]?.toLowerCase() === "door") return;
+    const doorName = row[0]?.trim();
+    const lineName = row[1]?.trim();
+    if (doorName && lineName) {
+      mapping[doorKey(doorName)] = lineName;
+    }
+  });
+  return mapping;
+}

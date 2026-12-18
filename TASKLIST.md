@@ -6,12 +6,12 @@ Turunan dari [ANALYZE.md](ANALYZE.md) bagian 10. Diperbarui 2026-12-18.
 - [x] Aturan Line final (satu orang, satu Line) di [cross-action.ts](app/actions/cross-action.ts)
 - [x] Normalisasi nama door (spasi, huruf besar/kecil)
 - [x] Baseline baru dihitung ulang (ANALYZE.md bagian 6)
-- [ ] Pindahkan agregasi ke fungsi murni (tanpa I/O)
-- [ ] Unit test: `checkTimeRange`, `normalizeNik`, normalisasi nama door, agregasi, kasus orang tap lintas Line
-- [ ] Jadikan baseline bagian 6 sebagai test regresi
-- [ ] Naikkan `serverActions.bodySizeLimit` di `next.config.ts`
-- [ ] Validasi tipe dan kolom CSV, ganti `alert()` dengan error di UI
-- [ ] Jangan telan error Google Sheets (tampilkan error, bukan angka 0)
+- [x] Pindahkan agregasi ke fungsi murni ([lib/recap.ts](lib/recap.ts))
+- [x] Unit test: `checkTimeRange`, `normalizeNik`, normalisasi nama door, agregasi, kasus orang tap lintas Line
+- [x] Jadikan baseline bagian 6 sebagai test regresi
+- [x] Naikkan `serverActions.bodySizeLimit` di `next.config.ts`
+- [x] Validasi tipe dan kolom CSV, ganti `alert()` dengan error di UI
+- [x] Jangan telan error Google Sheets (tampilkan error, bukan angka 0)
 
 ## Fase 1: Supabase
 - [ ] Pilih ORM (Drizzle atau Prisma) dan siapkan migrasi

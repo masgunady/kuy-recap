@@ -1,10 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import {
-  processCombinedCsv,
-  type MultiLinePerson,
-} from "@/app/actions/cross-action";
+import { processCombinedCsv } from "@/app/actions/cross-action";
+import type { RecapStats } from "@/lib/recap";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -33,20 +31,12 @@ import {
   ChevronDown,
 } from "lucide-react";
 
-type CombinedStatsType = {
-  totalHadir: number;
-  hadirJakarta: number;
-  hadirKarawang: number;
-  totalSecurity: number;
-  securityJakarta: number;
-  securityKarawang: number;
-  lineStats: { lineName: string; total: number }[];
-  multiLine: MultiLinePerson[];
-};
+type CombinedStatsType = RecapStats;
 
 export default function KonsolidasiPage() {
   const [isPending, startTransition] = useTransition();
   const [stats, setStats] = useState<CombinedStatsType | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const [fileFr, setFileFr] = useState<File | null>(null);
   const [fileBiostar, setFileBiostar] = useState<File | null>(null);
@@ -66,15 +56,22 @@ export default function KonsolidasiPage() {
     formData.append("startTime", startTime);
     formData.append("endTime", endTime);
 
+    setErrorMessage(null);
     startTransition(async () => {
-      const result = await processCombinedCsv(formData);
+      try {
+        const result = await processCombinedCsv(formData);
 
-      if (result.success && result.stats) {
-        setStats(result.stats);
-        setActiveRangeLabel(`${startTime} s/d ${endTime}`);
-      } else {
-        console.error("Gagal memproses file gabungan", result.error);
-        alert(result.error || "Terjadi kesalahan saat memproses data.");
+        if (result.success) {
+          setStats(result.stats);
+          setActiveRangeLabel(`${startTime} s/d ${endTime}`);
+        } else {
+          setErrorMessage(result.error);
+        }
+      } catch (error) {
+        console.error("Gagal memproses file gabungan", error);
+        setErrorMessage(
+          "Gagal menghubungi server. Jika file sangat besar, coba kecilkan rentang data.",
+        );
       }
     });
   };
@@ -236,6 +233,15 @@ export default function KonsolidasiPage() {
           )}
         </Button>
       </div>
+
+      {errorMessage && (
+        <div
+          role="alert"
+          className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+        >
+          {errorMessage}
+        </div>
+      )}
 
       {/* AREA HASIL REKAPITULASI */}
       {stats && (
