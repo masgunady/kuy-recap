@@ -32,3 +32,13 @@ Alternatif yang lebih kecil:
 3. **Boleh mengubah atau hanya menonaktifkan prefix lama?** Mengubah angka prefix yang sudah dipakai menggeser hasil rekap lama. Saran: hanya nonaktifkan, angka tidak boleh diubah.
 4. **Fase mana?** Fase kecil sendiri (4b) di branch baru, atau digabung dengan fase lain.
 5. **Opsi yang dipilih**: A, B, atau C.
+
+## Sisa Fase 5 history
+
+Dicatat: 2026-12-19.
+
+- **Retensi history**: sekarang hapus manual oleh admin. Tinjau ulang (penghapusan otomatis) bila suatu saat daftar orang ikut disimpan.
+- **Halaman audit log**: tabel `audit_logs` terisi (simpan, simpan duplikat, hapus, ekspor) tetapi belum ada halamannya.
+- **Perbandingan dua rekap** berdampingan: sengaja tidak dikerjakan di Fase 5.
+- **Tanggal untuk shift malam** (ANALYZE 11 poin 6): tanggal data diambil dari CSV (terawal sampai terakhir) dan bisa diubah di dialog simpan. Belum ada input khusus shift.
+- **Ekspor CSV** (selain xlsx) dan **hapus dari halaman detail**: belum ada.

@@ -4,13 +4,14 @@ export type Role = "admin" | "operator";
 
 export type Permission =
   | "recap" // jalankan rekap
-  | "history" // lihat history rekap (Fase 5)
+  | "history" // simpan, lihat, dan ekspor history rekap (Fase 5)
+  | "delete_history" // hapus history rekap (admin saja)
   | "manage_devices" // CRUD device dan line (Fase 3)
   | "manage_employees"; // CRUD karyawan pengamanan (Fase 4)
 
 const OPERATOR: Permission[] = ["recap", "history"];
 const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
-  admin: new Set<Permission>([...OPERATOR, "manage_devices", "manage_employees"]),
+  admin: new Set<Permission>([...OPERATOR, "delete_history", "manage_devices", "manage_employees"]),
   operator: new Set<Permission>(OPERATOR),
 };
 

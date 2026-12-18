@@ -37,10 +37,10 @@ Turunan dari [ANALYZE.md](ANALYZE.md) bagian 10. Diperbarui 2026-12-18.
 - [x] Impor massal CSV/xlsx, dengan laporan duplikat, baris kosong, dan NIK tak dikenal
 
 ## Fase 5: History
-- [ ] Tabel `recaps`, `recap_line_stats`, `recap_unclassified`, `audit_logs`
-- [ ] Tombol "Simpan ke history" yang eksplisit
-- [ ] Halaman history: daftar, detail, ekspor, hapus (admin saja)
-- [ ] Peringatan CSV duplikat lewat hash file
+- [x] Tabel `recaps`, `recap_line_stats`, `recap_unclassified`, `audit_logs`
+- [x] Tombol "Simpan ke history" yang eksplisit
+- [x] Halaman history: daftar, detail, ekspor, hapus (admin saja)
+- [x] Peringatan CSV duplikat lewat hash file
 
 ## Fase 6: Forgot password
 - [ ] Tabel `password_reset_tokens`, token berhash, kedaluwarsa 30–60 menit

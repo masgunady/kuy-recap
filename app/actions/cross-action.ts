@@ -2,14 +2,14 @@
 
 import { requireAccess, denialMessage } from "@/lib/auth/guard";
 import { can } from "@/lib/auth/authorize";
-import { loadDeviceMaster } from "@/lib/devices/queries";
-import { loadSecurityNiks } from "@/lib/employees/queries";
-import { computeRecap, CsvFormatError, type RecapStats } from "@/lib/recap";
+import { runRecap } from "@/lib/recap-run";
+import { extractDataDates, type DataDates } from "@/lib/recap-meta";
+import { CsvFormatError, type RecapStats } from "@/lib/recap";
 
 export type { MultiLinePerson } from "@/lib/recap";
 
 export type RecapResult =
-  | { success: true; stats: RecapStats; canManageDevices: boolean }
+  | { success: true; stats: RecapStats; canManageDevices: boolean; dataDates: DataDates | null }
   | { success: false; error: string };
 
 export async function processCombinedCsv(
@@ -28,21 +28,15 @@ export async function processCombinedCsv(
 
   try {
     // NIK pengamanan (hanya karyawan aktif), device, dan Line semuanya dari database.
-    const [securityNiks, master] = await Promise.all([
-      loadSecurityNiks(),
-      loadDeviceMaster(),
-    ]);
-
-    const stats = computeRecap({
-      frCsv: await fileFr.text(),
-      biostarCsv: await fileBiostar.text(),
-      startTime,
-      endTime,
-      securityNiks,
-      doorToLine: master.doorToLine,
-      lineSites: master.lineSites,
-    });
-    return { success: true, stats, canManageDevices: can(access.role, "manage_devices") };
+    const frCsv = await fileFr.text();
+    const biostarCsv = await fileBiostar.text();
+    const stats = await runRecap({ frCsv, biostarCsv, startTime, endTime });
+    return {
+      success: true,
+      stats,
+      canManageDevices: can(access.role, "manage_devices"),
+      dataDates: extractDataDates(frCsv, biostarCsv),
+    };
   } catch (error) {
     if (error instanceof CsvFormatError) {
       return { success: false, error: error.message };

@@ -19,9 +19,11 @@ import { logoutAction } from "@/app/actions/auth-actions";
 export function Navbar({
   canManageDevices = false,
   canManageEmployees = false,
+  canViewHistory = false,
 }: {
   canManageDevices?: boolean;
   canManageEmployees?: boolean;
+  canViewHistory?: boolean;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -45,6 +47,9 @@ export function Navbar({
       color: "text-cyan-400",
       bg: "bg-cyan-400",
     },
+    ...(canViewHistory
+      ? [{ href: "/history", label: "History Rekap", color: "text-slate-600", bg: "bg-slate-500" }]
+      : []),
     ...(canManageDevices
       ? [{ href: "/devices", label: "Kelola Device", color: "text-slate-600", bg: "bg-slate-500" }]
       : []),

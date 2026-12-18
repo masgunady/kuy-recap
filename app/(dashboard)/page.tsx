@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { processCombinedCsv } from "@/app/actions/cross-action";
 import type { RecapStats } from "@/lib/recap";
 import { UnknownDoorsWarning } from "./unknown-doors";
+import { SaveToHistory, type ProcessedInput } from "./save-history";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -48,6 +49,8 @@ export default function KonsolidasiPage() {
   const [endTime, setEndTime] = useState<string>("23:59");
 
   const [activeRangeLabel, setActiveRangeLabel] = useState<string>("");
+  // Berkas dan rentang yang menghasilkan `stats`, dipakai tombol "Simpan ke history".
+  const [processed, setProcessed] = useState<ProcessedInput | null>(null);
 
   const handleProcess = () => {
     if (!fileFr || !fileBiostar) return;
@@ -67,6 +70,7 @@ export default function KonsolidasiPage() {
           setStats(result.stats);
           setCanManageDevices(result.canManageDevices);
           setActiveRangeLabel(`${startTime} s/d ${endTime}`);
+          setProcessed({ fileFr, fileBiostar, startTime, endTime, dataDates: result.dataDates });
         } else {
           setErrorMessage(result.error);
         }
@@ -249,6 +253,12 @@ export default function KonsolidasiPage() {
       {/* AREA HASIL REKAPITULASI */}
       {stats && (
         <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mt-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          {processed && (
+            <div className="flex justify-end sm:col-span-2">
+              <SaveToHistory processed={processed} />
+            </div>
+          )}
+
           <UnknownDoorsWarning
             doors={stats.unknownDoors}
             canManage={canManageDevices}

@@ -1,6 +1,8 @@
 import { sql } from "drizzle-orm";
 import {
   boolean,
+  date,
+  jsonb,
   index,
   integer,
   pgEnum,
@@ -110,3 +112,79 @@ export const loginAttempts = pgTable("login_attempts", {
   count: integer("count").notNull().default(0),
   windowStart: timestamp("window_start", { withTimezone: true }).notNull().defaultNow(),
 });
+
+// ---- History rekap (Fase 5) ----
+// Snapshot agregat: tanpa NIK dan nama. Nama Line dan door disalin sebagai teks (tanpa FK ke lines/devices)
+// supaya angka tidak ikut berubah saat master diubah. CSV mentah tidak disimpan, hanya hash-nya.
+export const recaps = pgTable(
+  "recaps",
+  {
+    id: id(),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    dataDateFrom: date("data_date_from", { mode: "string" }).notNull(),
+    dataDateTo: date("data_date_to", { mode: "string" }).notNull(),
+    startTime: text("start_time").notNull(), // HH:MM
+    endTime: text("end_time").notNull(),
+    note: text("note"),
+    fileHash: text("file_hash").notNull(), // sha256(sha256(FR) + sha256(Biostar))
+    totalHadir: integer("total_hadir").notNull(),
+    hadirJakarta: integer("hadir_jakarta").notNull(),
+    hadirKarawang: integer("hadir_karawang").notNull(),
+    hadirBelumDitentukan: integer("hadir_belum_ditentukan").notNull(),
+    totalSecurity: integer("total_security").notNull(),
+    securityJakarta: integer("security_jakarta").notNull(),
+    securityKarawang: integer("security_karawang").notNull(),
+    securityBelumDitentukan: integer("security_belum_ditentukan").notNull(),
+    multiLineCount: integer("multi_line_count").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("recaps_file_hash_idx").on(t.fileHash),
+    index("recaps_data_date_idx").on(t.dataDateFrom),
+    index("recaps_created_by_idx").on(t.createdBy),
+  ],
+);
+
+export const recapLineStats = pgTable(
+  "recap_line_stats",
+  {
+    id: id(),
+    recapId: uuid("recap_id")
+      .notNull()
+      .references(() => recaps.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(), // urutan asli dari hasil rekap
+    lineName: text("line_name").notNull(),
+    total: integer("total").notNull(),
+  },
+  (t) => [index("recap_line_stats_recap_idx").on(t.recapId)],
+);
+
+export const recapUnclassified = pgTable(
+  "recap_unclassified",
+  {
+    id: id(),
+    recapId: uuid("recap_id")
+      .notNull()
+      .references(() => recaps.id, { onDelete: "cascade" }),
+    source: deviceSourceEnum("source").notNull(),
+    doorName: text("door_name").notNull(),
+    taps: integer("taps").notNull(),
+    people: integer("people").notNull(),
+  },
+  (t) => [index("recap_unclassified_recap_idx").on(t.recapId)],
+);
+
+// Jejak aksi. entity_id tanpa FK supaya log bertahan setelah rekap dihapus. `meta` tanpa data pribadi.
+export const auditLogs = pgTable(
+  "audit_logs",
+  {
+    id: id(),
+    userId: uuid("user_id"),
+    action: text("action").notNull(),
+    entityType: text("entity_type").notNull(),
+    entityId: uuid("entity_id"),
+    meta: jsonb("meta").$type<Record<string, unknown>>(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("audit_logs_created_at_idx").on(t.createdAt)],
+);

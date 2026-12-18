@@ -16,6 +16,7 @@ export default async function DashboardLayout({
   return (
     <div className="relative flex min-h-screen flex-col">
       <Navbar
+        canViewHistory={can(access.role, "history")}
         canManageDevices={can(access.role, "manage_devices")}
         canManageEmployees={can(access.role, "manage_employees")}
       />
