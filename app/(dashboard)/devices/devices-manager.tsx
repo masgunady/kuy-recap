@@ -15,6 +15,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
@@ -60,7 +68,7 @@ function useRun() {
       }
     });
   }
-  return { pending, error, run };
+  return { pending, error, run, clear: () => setError(null) };
 }
 
 function ErrorBox({ message }: { message: string | null }) {
@@ -82,11 +90,49 @@ function StatusBadge({ active }: { active: boolean }) {
   );
 }
 
+function ConfirmDeactivate({
+  target,
+  pending,
+  error,
+  onCancel,
+  onConfirm,
+}: {
+  target: { kind: "Line" | "Device"; name: string } | null;
+  pending: boolean;
+  error: string | null;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <Dialog open={!!target} onOpenChange={(o) => !o && !pending && onCancel()}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>Nonaktifkan {target?.kind}?</DialogTitle>
+          <DialogDescription>
+            <span className="font-medium text-slate-800 break-all">{target?.name}</span>
+            {target?.kind === "Device"
+              ? " tidak akan dikenali lagi saat rekap: tap di door ini muncul sebagai peringatan perangkat belum terdata. Data tidak dihapus dan bisa diaktifkan kembali."
+              : " tidak bisa dipilih untuk device baru. Data tidak dihapus dan bisa diaktifkan kembali."}
+          </DialogDescription>
+        </DialogHeader>
+        <ErrorBox message={error} />
+        <DialogFooter>
+          <Button variant="outline" onClick={onCancel} disabled={pending}>Batal</Button>
+          <Button onClick={onConfirm} disabled={pending} className="bg-red-600 text-white hover:bg-red-700">
+            {pending ? "Memproses…" : "Nonaktifkan"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 function LineSection({ lines }: { lines: LineRow[] }) {
-  const { pending, error, run } = useRun();
+  const { pending, error, run, clear } = useRun();
   const [editing, setEditing] = useState<LineRow | null>(null);
   const [name, setName] = useState("");
   const [site, setSite] = useState<Site>("BELUM_DITENTUKAN");
+  const [confirm, setConfirm] = useState<LineRow | null>(null);
 
   function reset() {
     setEditing(null);
@@ -134,7 +180,14 @@ function LineSection({ lines }: { lines: LineRow[] }) {
             )}
           </div>
         </form>
-        <ErrorBox message={error} />
+        {!confirm && <ErrorBox message={error} />}
+        <ConfirmDeactivate
+          target={confirm ? { kind: "Line", name: confirm.name } : null}
+          pending={pending}
+          error={error}
+          onCancel={() => setConfirm(null)}
+          onConfirm={() => confirm && run(() => setLineActiveAction(confirm.id, false), () => setConfirm(null))}
+        />
         <div className="overflow-x-auto">
           <Table className="min-w-[520px]">
             <TableHeader>
@@ -159,7 +212,9 @@ function LineSection({ lines }: { lines: LineRow[] }) {
                       size="sm"
                       variant="outline"
                       disabled={pending}
-                      onClick={() => run(() => setLineActiveAction(l.id, !l.isActive))}
+                      onClick={() =>
+                        l.isActive ? (clear(), setConfirm(l)) : run(() => setLineActiveAction(l.id, true))
+                      }
                     >
                       {l.isActive ? "Nonaktifkan" : "Aktifkan"}
                     </Button>
@@ -177,20 +232,25 @@ function LineSection({ lines }: { lines: LineRow[] }) {
 const EMPTY_DEVICE = { source: "FR" as "FR" | "BIOSTAR", doorName: "", deviceCode: "", deviceId: "", ip: "", lineId: "" };
 
 function DeviceSection({ lines, devices }: { lines: LineRow[]; devices: DeviceRow[] }) {
-  const { pending, error, run } = useRun();
+  const { pending, error, run, clear } = useRun();
+  const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<DeviceRow | null>(null);
   const [form, setForm] = useState(EMPTY_DEVICE);
   const [filter, setFilter] = useState("");
+  const [confirm, setConfirm] = useState<DeviceRow | null>(null);
   const set = <K extends keyof typeof EMPTY_DEVICE>(k: K, v: (typeof EMPTY_DEVICE)[K]) =>
     setForm((f) => ({ ...f, [k]: v }));
 
   const selectable = lines.filter((l) => l.isActive || l.id === editing?.lineId);
 
-  function reset() {
+  function startAdd() {
+    clear();
     setEditing(null);
     setForm(EMPTY_DEVICE);
+    setOpen(true);
   }
   function startEdit(d: DeviceRow) {
+    clear();
     setEditing(d);
     setForm({
       source: d.source,
@@ -200,10 +260,14 @@ function DeviceSection({ lines, devices }: { lines: LineRow[]; devices: DeviceRo
       ip: d.ip ?? "",
       lineId: d.lineId,
     });
+    setOpen(true);
   }
   function submit(e: React.FormEvent) {
     e.preventDefault();
-    run(() => (editing ? updateDeviceAction(editing.id, form) : createDeviceAction(form)), reset);
+    run(
+      () => (editing ? updateDeviceAction(editing.id, form) : createDeviceAction(form)),
+      () => setOpen(false),
+    );
   }
 
   const q = filter.trim().toLowerCase();
@@ -213,54 +277,14 @@ function DeviceSection({ lines, devices }: { lines: LineRow[]; devices: DeviceRo
 
   return (
     <Card className="border-sky-100 shadow-sm">
-      <CardHeader className="border-b bg-slate-50/50 py-3">
+      <CardHeader className="flex flex-row items-center justify-between border-b bg-slate-50/50 py-3">
         <CardTitle className="text-base">Device ({devices.length})</CardTitle>
+        <Button size="sm" onClick={startAdd} className="bg-sky-600 hover:bg-sky-700 text-white">
+          Tambah Device
+        </Button>
       </CardHeader>
       <CardContent className="space-y-4 pt-4">
-        <form onSubmit={submit} className="grid gap-3 md:grid-cols-6 items-end">
-          <div>
-            <Label htmlFor="dev-source" className="mb-1 block text-xs">Sumber</Label>
-            <select id="dev-source" className={selectClass} value={form.source} onChange={(e) => set("source", e.target.value as "FR" | "BIOSTAR")}>
-              <option value="FR">FR</option>
-              <option value="BIOSTAR">Biostar</option>
-            </select>
-          </div>
-          <div className="md:col-span-3">
-            <Label htmlFor="dev-door" className="mb-1 block text-xs">Nama door (persis seperti di CSV)</Label>
-            <Input id="dev-door" value={form.doorName} onChange={(e) => set("doorName", e.target.value)} maxLength={200} required />
-          </div>
-          <div className="md:col-span-2">
-            <Label htmlFor="dev-line" className="mb-1 block text-xs">Line</Label>
-            <select id="dev-line" className={selectClass} value={form.lineId} onChange={(e) => set("lineId", e.target.value)} required>
-              <option value="">Pilih Line…</option>
-              {selectable.map((l) => (
-                <option key={l.id} value={l.id}>{l.name} ({SITE_LABEL[l.site]})</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <Label htmlFor="dev-code" className="mb-1 block text-xs">Kode (opsional)</Label>
-            <Input id="dev-code" value={form.deviceCode} onChange={(e) => set("deviceCode", e.target.value)} maxLength={20} />
-          </div>
-          <div>
-            <Label htmlFor="dev-id" className="mb-1 block text-xs">Device ID (opsional)</Label>
-            <Input id="dev-id" value={form.deviceId} onChange={(e) => set("deviceId", e.target.value)} maxLength={40} />
-          </div>
-          <div>
-            <Label htmlFor="dev-ip" className="mb-1 block text-xs">IP (opsional)</Label>
-            <Input id="dev-ip" value={form.ip} onChange={(e) => set("ip", e.target.value)} maxLength={15} />
-          </div>
-          <div className="md:col-span-3 flex gap-2">
-            <Button type="submit" disabled={pending} className="bg-sky-600 hover:bg-sky-700 text-white">
-              {editing ? "Simpan" : "Tambah Device"}
-            </Button>
-            {editing && <Button type="button" variant="outline" onClick={reset}>Batal</Button>}
-          </div>
-        </form>
-        <p className="text-xs text-muted-foreground">
-          Kunci pencocokan dihitung otomatis: FR memakai kode (Fnnn) di akhir nama, Biostar memakai nama lokasi tanpa awalan [nn].
-        </p>
-        <ErrorBox message={error} />
+        {!open && !confirm && <ErrorBox message={error} />}
         <Input placeholder="Cari door, Line, kode, atau IP…" value={filter} onChange={(e) => setFilter(e.target.value)} />
         <div className="overflow-x-auto max-h-[600px] overflow-y-auto">
           <Table className="min-w-[760px]">
@@ -290,7 +314,9 @@ function DeviceSection({ lines, devices }: { lines: LineRow[]; devices: DeviceRo
                       size="sm"
                       variant="outline"
                       disabled={pending}
-                      onClick={() => run(() => setDeviceActiveAction(d.id, !d.isActive))}
+                      onClick={() =>
+                        d.isActive ? (clear(), setConfirm(d)) : run(() => setDeviceActiveAction(d.id, true))
+                      }
                     >
                       {d.isActive ? "Nonaktifkan" : "Aktifkan"}
                     </Button>
@@ -301,6 +327,76 @@ function DeviceSection({ lines, devices }: { lines: LineRow[]; devices: DeviceRo
           </Table>
         </div>
       </CardContent>
+
+      <Dialog open={open} onOpenChange={(o) => !pending && setOpen(o)}>
+        <DialogContent className="max-w-2xl p-0">
+          <form onSubmit={submit}>
+            <Card className="border-0 shadow-none">
+              <CardHeader>
+                <DialogHeader>
+                  <DialogTitle>{editing ? "Ubah Device" : "Tambah Device"}</DialogTitle>
+                  <DialogDescription>
+                    Kunci pencocokan dihitung otomatis: FR memakai kode (Fnnn) di akhir nama, Biostar memakai nama lokasi tanpa awalan [nn].
+                  </DialogDescription>
+                </DialogHeader>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid gap-4 md:grid-cols-3">
+                  <div>
+                    <Label htmlFor="dev-source" className="mb-1 block text-xs">Sumber</Label>
+                    <select id="dev-source" className={selectClass} value={form.source} onChange={(e) => set("source", e.target.value as "FR" | "BIOSTAR")}>
+                      <option value="FR">FR</option>
+                      <option value="BIOSTAR">Biostar</option>
+                    </select>
+                  </div>
+                  <div className="md:col-span-2">
+                    <Label htmlFor="dev-line" className="mb-1 block text-xs">Line</Label>
+                    <select id="dev-line" className={selectClass} value={form.lineId} onChange={(e) => set("lineId", e.target.value)} required>
+                      <option value="">Pilih Line…</option>
+                      {selectable.map((l) => (
+                        <option key={l.id} value={l.id}>{l.name} ({SITE_LABEL[l.site]})</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <Label htmlFor="dev-door" className="mb-1 block text-xs">Nama door (persis seperti di CSV)</Label>
+                  <Input id="dev-door" value={form.doorName} onChange={(e) => set("doorName", e.target.value)} maxLength={200} required />
+                </div>
+                <div className="grid gap-4 md:grid-cols-3">
+                  <div>
+                    <Label htmlFor="dev-code" className="mb-1 block text-xs">Kode (opsional)</Label>
+                    <Input id="dev-code" value={form.deviceCode} onChange={(e) => set("deviceCode", e.target.value)} maxLength={20} />
+                  </div>
+                  <div>
+                    <Label htmlFor="dev-id" className="mb-1 block text-xs">Device ID (opsional)</Label>
+                    <Input id="dev-id" value={form.deviceId} onChange={(e) => set("deviceId", e.target.value)} maxLength={40} />
+                  </div>
+                  <div>
+                    <Label htmlFor="dev-ip" className="mb-1 block text-xs">IP (opsional)</Label>
+                    <Input id="dev-ip" value={form.ip} onChange={(e) => set("ip", e.target.value)} maxLength={15} />
+                  </div>
+                </div>
+                <ErrorBox message={open ? error : null} />
+                <DialogFooter>
+                  <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={pending}>Batal</Button>
+                  <Button type="submit" disabled={pending} className="bg-sky-600 hover:bg-sky-700 text-white">
+                    {pending ? "Menyimpan…" : editing ? "Simpan" : "Tambah Device"}
+                  </Button>
+                </DialogFooter>
+              </CardContent>
+            </Card>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <ConfirmDeactivate
+        target={confirm ? { kind: "Device", name: confirm.doorName } : null}
+        pending={pending}
+        error={error}
+        onCancel={() => setConfirm(null)}
+        onConfirm={() => confirm && run(() => setDeviceActiveAction(confirm.id, false), () => setConfirm(null))}
+      />
     </Card>
   );
 }
