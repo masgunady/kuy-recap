@@ -19,7 +19,7 @@ Aplikasi merekap kehadiran pegawai (hanya **masuk**) dari dua mesin absensi, lal
 
 **Ruang lingkup:** hanya halaman `/` (Cross System). Halaman `/fr` dan `/biostar` adalah sisa kesalahpahaman logika bisnis. Penyempurnaannya ada di `/`. Keduanya keluar dari scope migrasi (lihat pertanyaan terbuka soal penghapusan).
 
-Proses bisnis di `/` sudah **final dan berjalan**. Migrasi tidak boleh mengubah angka hasilnya, kecuali koreksi yang dijelaskan di bagian 5 dan 7.
+Proses bisnis di `/` sudah **final dan berjalan**. Migrasi tidak boleh mengubah angka hasilnya, kecuali koreksi yang dijelaskan di bagian 3 (Line final), 4.4, 4.5, 5 dan 7.
 
 ---
 
@@ -166,7 +166,7 @@ Acuan hasil yang benar untuk pasangan CSV sample, rentang **06:00–10:59**, daf
 
 > **Baseline ini dihitung dengan aturan lama (set unik per Line) dan harus dibuat ulang.** Angka Total, Pengamanan, dan nilai tabel per Line dapat bergeser 1 per orang yang tap di lebih dari satu Line. Jakarta/Karawang juga bergeser bila ada orang yang tap lintas kota. Data untuk membuat ulang baseline (daftar REV (1) dan perangkat gabungan) tidak ada di `docs/samples`, jadi belum dihitung. Sampai itu dikerjakan, pakai angka di bawah hanya sebagai referensi arah.
 
-Aturan uji untuk aplikasi baru: dengan input dan master data yang sama, hasilnya **harus identik**. Satu-satunya selisih yang sah terhadap aplikasi lama adalah LINI A 300 menjadi 475 dan Belum Terklasifikasi 185 menjadi 0, karena pencocokan nama sudah menormalisasi spasi.
+Aturan uji untuk aplikasi baru: dengan input dan master data yang sama, hasilnya **harus identik**. Selisih yang sah terhadap aplikasi lama hanya dua: (a) LINI A 300 menjadi 475 dan Belum Terklasifikasi 185 menjadi 0, karena pencocokan nama sudah menormalisasi spasi; (b) pergeseran 1 per orang yang tap di lebih dari satu Line, karena aturan Line final (bagian 3 dan 4.5). Selain itu hasilnya harus identik.
 
 Catatan: 127 orang di `BELUM DITENTUKAN` akan berpindah ke Line yang benar setelah device ditentukan. Pembagian Jakarta/Karawang tidak berubah selama Line-nya tidak mengandung kata "JAKARTA".
 
@@ -319,6 +319,6 @@ Fase 3 dan 4 sengaja didahulukan sebelum forgot password karena langsung menyele
 5. Bagaimana tampilan orang di device berstatus `BELUM DITENTUKAN` pada pembagian Jakarta/Karawang (kategori ketiga atau tetap Karawang sementara)?
 6. Apakah perlu input tanggal untuk shift malam?
 7. Untuk mitigasi bencana, apakah tap **pulang** perlu ikut dipertimbangkan? Rekap hanya memakai tap masuk, sehingga orang yang sudah pulang tetap terhitung berada di Line terakhirnya.
-7. Apakah CSV mentah perlu disimpan, dan berapa lama history disimpan?
-8. Siapa saja user aplikasi dan apa saja rolenya? Siapa yang membuat akun?
-9. Target deploy (Vercel, VPS, lainnya)?
+8. Apakah CSV mentah perlu disimpan, dan berapa lama history disimpan?
+9. Siapa saja user aplikasi dan apa saja rolenya? Siapa yang membuat akun?
+10. Target deploy (Vercel, VPS, lainnya)?
