@@ -15,7 +15,10 @@ export default async function DashboardLayout({
 
   return (
     <div className="relative flex min-h-screen flex-col">
-      <Navbar canManageDevices={can(access.role, "manage_devices")} />
+      <Navbar
+        canManageDevices={can(access.role, "manage_devices")}
+        canManageEmployees={can(access.role, "manage_employees")}
+      />
       <div className="flex-1 container mx-auto">{children}</div>
       <Footer />
     </div>

@@ -1,9 +1,9 @@
 "use server";
 
-import { getSecurityNiks } from "@/lib/google-sheets";
 import { requireAccess, denialMessage } from "@/lib/auth/guard";
 import { can } from "@/lib/auth/authorize";
 import { loadDeviceMaster } from "@/lib/devices/queries";
+import { loadSecurityNiks } from "@/lib/employees/queries";
 import { computeRecap, CsvFormatError, type RecapStats } from "@/lib/recap";
 
 export type { MultiLinePerson } from "@/lib/recap";
@@ -27,9 +27,9 @@ export async function processCombinedCsv(
     return { success: false, error: "Harap upload kedua file" };
 
   try {
-    // NIK pengamanan masih dari Sheets (sampai Fase 4). Device dan Line dari database.
+    // NIK pengamanan (hanya karyawan aktif), device, dan Line semuanya dari database.
     const [securityNiks, master] = await Promise.all([
-      getSecurityNiks("BIOSTAR"),
+      loadSecurityNiks(),
       loadDeviceMaster(),
     ]);
 
@@ -38,7 +38,7 @@ export async function processCombinedCsv(
       biostarCsv: await fileBiostar.text(),
       startTime,
       endTime,
-      securityNiks: new Set(securityNiks),
+      securityNiks,
       doorToLine: master.doorToLine,
       lineSites: master.lineSites,
     });

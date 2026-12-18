@@ -16,7 +16,13 @@ import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { logoutAction } from "@/app/actions/auth-actions";
 
-export function Navbar({ canManageDevices = false }: { canManageDevices?: boolean }) {
+export function Navbar({
+  canManageDevices = false,
+  canManageEmployees = false,
+}: {
+  canManageDevices?: boolean;
+  canManageEmployees?: boolean;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -41,6 +47,9 @@ export function Navbar({ canManageDevices = false }: { canManageDevices?: boolea
     },
     ...(canManageDevices
       ? [{ href: "/devices", label: "Kelola Device", color: "text-slate-600", bg: "bg-slate-500" }]
+      : []),
+    ...(canManageEmployees
+      ? [{ href: "/employees", label: "Kelola Karyawan", color: "text-slate-600", bg: "bg-slate-500" }]
       : []),
   ];
 

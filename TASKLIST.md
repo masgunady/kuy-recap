@@ -33,8 +33,8 @@ Turunan dari [ANALYZE.md](ANALYZE.md) bagian 10. Diperbarui 2026-12-18.
 - [x] Hentikan "tak terpetakan dihitung Karawang" (tampilkan sebagai kategori sendiri)
 
 ## Fase 4: CRUD karyawan
-- [ ] Halaman CRUD karyawan pengamanan, nonaktifkan saja (jangan hapus)
-- [ ] Impor massal CSV/xlsx, dengan laporan duplikat, baris kosong, dan NIK tak dikenal
+- [x] Halaman CRUD karyawan pengamanan, nonaktifkan saja (jangan hapus)
+- [x] Impor massal CSV/xlsx, dengan laporan duplikat, baris kosong, dan NIK tak dikenal
 
 ## Fase 5: History
 - [ ] Tabel `recaps`, `recap_line_stats`, `recap_unclassified`, `audit_logs`
