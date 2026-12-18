@@ -286,9 +286,9 @@ function DeviceSection({ lines, devices }: { lines: LineRow[]; devices: DeviceRo
       <CardContent className="space-y-4 pt-4">
         {!open && !confirm && <ErrorBox message={error} />}
         <Input placeholder="Cari door, Line, kode, atau IP…" value={filter} onChange={(e) => setFilter(e.target.value)} />
-        <div className="overflow-x-auto max-h-[600px] overflow-y-auto">
-          <Table className="min-w-[760px]">
-            <TableHeader>
+        <div>
+          <Table className="min-w-[760px]" containerClassName="max-h-[600px] overflow-y-auto">
+            <TableHeader className="[&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:bg-slate-50 [&_th]:shadow-[inset_0_-1px_0_var(--color-border)]">
               <TableRow>
                 <TableHead>Sumber</TableHead>
                 <TableHead>Nama door</TableHead>
