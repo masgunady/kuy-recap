@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Pencil, UserCheck, UserX } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Pencil, UserCheck, UserX } from "lucide-react";
 import {
   applyEmployeeImportAction,
   createEmployeeAction,
@@ -13,6 +13,7 @@ import {
   type ImportSummary,
 } from "@/app/actions/employee-actions";
 import { checkNp } from "@/lib/employees/validation";
+import { nextSort, sortEmployees, type Sort, type SortKey } from "@/lib/employees/sort";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -59,6 +60,32 @@ function TextCell({ value }: { value: string | null }) {
         {value ?? "-"}
       </div>
     </TableCell>
+  );
+}
+
+function SortButton({
+  label,
+  sortKey,
+  sort,
+  onSort,
+}: {
+  label: string;
+  sortKey: SortKey;
+  sort: Sort;
+  onSort: (k: SortKey) => void;
+}) {
+  const active = sort?.key === sortKey;
+  const Icon = !active ? ArrowUpDown : sort.dir === "asc" ? ArrowUp : ArrowDown;
+  return (
+    <button
+      type="button"
+      onClick={() => onSort(sortKey)}
+      title={`Urutkan berdasarkan ${label}`}
+      className={`inline-flex items-center gap-1 rounded px-1 -mx-1 hover:bg-slate-200/60 focus-visible:outline-2 focus-visible:outline-sky-500 ${active ? "text-slate-900" : ""}`}
+    >
+      {label}
+      <Icon className={`h-3.5 w-3.5 ${active ? "" : "opacity-40"}`} aria-hidden />
+    </button>
   );
 }
 
@@ -236,6 +263,7 @@ export function EmployeesManager({ employees }: { employees: EmployeeRow[] }) {
   const [confirm, setConfirm] = useState<EmployeeRow | null>(null);
   const [filter, setFilter] = useState("");
   const [visible, setVisible] = useState(PAGE_SIZE);
+  const [sort, setSort] = useState<Sort>(null);
   const sentinelRef = useRef<HTMLTableRowElement>(null);
   const set = (k: keyof typeof EMPTY, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -279,16 +307,23 @@ export function EmployeesManager({ employees }: { employees: EmployeeRow[] }) {
   }
 
   const q = filter.trim().toLowerCase();
-  const shown = q
+  const filtered = q
     ? employees.filter((e) =>
         `${e.nik} ${e.npAsli} ${e.nama ?? ""} ${e.jabatan ?? ""} ${e.unitKerja ?? ""} ${e.departemen ?? ""}`
           .toLowerCase()
           .includes(q),
       )
     : employees;
+  const shown = sortEmployees(filtered, sort);
   const rendered = shown.slice(0, visible);
   const hasMore = rendered.length < shown.length;
   const activeCount = employees.filter((e) => e.isActive).length;
+  const ariaSort = (k: SortKey) =>
+    sort?.key === k ? (sort.dir === "asc" ? ("ascending" as const) : ("descending" as const)) : undefined;
+  function toggleSort(k: SortKey) {
+    setSort((cur) => nextSort(cur, k));
+    setVisible(PAGE_SIZE);
+  }
   const npPreview = form.np.trim() ? checkNp(form.np) : null;
 
   useEffect(() => {
@@ -343,10 +378,14 @@ export function EmployeesManager({ employees }: { employees: EmployeeRow[] }) {
           <TableHeader className="[&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:bg-slate-50 [&_th]:shadow-[inset_0_-1px_0_var(--color-border)]">
             <TableRow>
               <TableHead>No</TableHead>
-              <TableHead>NIK</TableHead>
-              <TableHead>Nama</TableHead>
-              <TableHead>Jabatan / Unit kerja</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead aria-sort={ariaSort("nik")}><SortButton label="NIK" sortKey="nik" sort={sort} onSort={toggleSort} /></TableHead>
+              <TableHead aria-sort={ariaSort("nama")}><SortButton label="Nama" sortKey="nama" sort={sort} onSort={toggleSort} /></TableHead>
+              <TableHead aria-sort={ariaSort("jabatan") ?? ariaSort("unitKerja")}>
+                <SortButton label="Jabatan" sortKey="jabatan" sort={sort} onSort={toggleSort} />
+                {" / "}
+                <SortButton label="Unit kerja" sortKey="unitKerja" sort={sort} onSort={toggleSort} />
+              </TableHead>
+              <TableHead aria-sort={ariaSort("status")}><SortButton label="Status" sortKey="status" sort={sort} onSort={toggleSort} /></TableHead>
               <TableHead className="text-right">Aksi</TableHead>
             </TableRow>
           </TableHeader>

@@ -3,6 +3,7 @@ import ExcelJS from "exceljs";
 import { checkNp, parseEmployeeInput } from "@/lib/employees/validation";
 import { analyzeEmployeeRows, ImportFormatError, MAX_IMPORT_ROWS } from "@/lib/employees/import";
 import { parseCsvText, parseUpload, cellToString } from "@/lib/employees/file-parse";
+import { nextSort, sortEmployees } from "@/lib/employees/sort";
 
 describe("validasi NP", () => {
   it("angka murni dipakai apa adanya, prefix huruf dinormalisasi", () => {
@@ -166,5 +167,48 @@ describe("otorisasi server action karyawan", () => {
     expect(requireAccess).toHaveBeenCalledTimes(names.length);
     expect(requireAccess).toHaveBeenCalledWith("manage_employees");
     expect(dbTouched).not.toHaveBeenCalled();
+  });
+});
+
+describe("pengurutan tabel karyawan", () => {
+  const mk = (nik: string, nama: string | null, jabatan: string | null, unitKerja: string | null, isActive = true) => ({
+    nik, nama, jabatan, unitKerja, isActive,
+  });
+  const rows = [
+    mk("6901", "Budi", "Danru", "Karawang"),
+    mk("26000392", "ani", null, "Jakarta", false),
+    mk("755", "Citra", "Anggota", null),
+    mk("7000", null, "Anggota", "Jakarta"),
+  ];
+  const niks = (s: Parameters<typeof sortEmployees>[1]) => sortEmployees(rows, s).map((r) => r.nik);
+
+  it("tanpa sort: urutan awal dipertahankan dan input tidak diubah", () => {
+    expect(niks(null)).toEqual(["6901", "26000392", "755", "7000"]);
+    expect(rows[0].nik).toBe("6901");
+  });
+  it("NIK diurutkan secara numerik, bukan teks", () => {
+    expect(niks({ key: "nik", dir: "asc" })).toEqual(["755", "6901", "7000", "26000392"]);
+    expect(niks({ key: "nik", dir: "desc" })).toEqual(["26000392", "7000", "6901", "755"]);
+  });
+  it("teks: tidak peka huruf besar-kecil, nilai kosong selalu di akhir di kedua arah", () => {
+    expect(niks({ key: "nama", dir: "asc" })).toEqual(["26000392", "6901", "755", "7000"]);
+    expect(niks({ key: "nama", dir: "desc" })).toEqual(["755", "6901", "26000392", "7000"]);
+    expect(niks({ key: "unitKerja", dir: "asc" }).at(-1)).toBe("755");
+    expect(niks({ key: "unitKerja", dir: "desc" }).at(-1)).toBe("755");
+  });
+  it("urutan stabil untuk nilai sama (Anggota: 755 lalu 7000)", () => {
+    expect(niks({ key: "jabatan", dir: "asc" })).toEqual(["755", "7000", "6901", "26000392"]);
+  });
+  it("status: asc = aktif dulu, desc = nonaktif dulu", () => {
+    expect(niks({ key: "status", dir: "asc" })[3]).toBe("26000392");
+    expect(niks({ key: "status", dir: "desc" })[0]).toBe("26000392");
+  });
+  it("klik berulang: naik, turun, kembali ke awal; kolom lain mulai dari naik", () => {
+    const a = nextSort(null, "nama");
+    expect(a).toEqual({ key: "nama", dir: "asc" });
+    const d = nextSort(a, "nama");
+    expect(d).toEqual({ key: "nama", dir: "desc" });
+    expect(nextSort(d, "nama")).toBeNull();
+    expect(nextSort(d, "nik")).toEqual({ key: "nik", dir: "asc" });
   });
 });
