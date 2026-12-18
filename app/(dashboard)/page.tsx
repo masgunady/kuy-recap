@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { processCombinedCsv } from "@/app/actions/cross-action";
 import type { RecapStats } from "@/lib/recap";
+import { UnknownDoorsWarning } from "./unknown-doors";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -37,6 +38,7 @@ export default function KonsolidasiPage() {
   const [isPending, startTransition] = useTransition();
   const [stats, setStats] = useState<CombinedStatsType | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [canManageDevices, setCanManageDevices] = useState(false);
 
   const [fileFr, setFileFr] = useState<File | null>(null);
   const [fileBiostar, setFileBiostar] = useState<File | null>(null);
@@ -63,6 +65,7 @@ export default function KonsolidasiPage() {
 
         if (result.success) {
           setStats(result.stats);
+          setCanManageDevices(result.canManageDevices);
           setActiveRangeLabel(`${startTime} s/d ${endTime}`);
         } else {
           setErrorMessage(result.error);
@@ -246,6 +249,13 @@ export default function KonsolidasiPage() {
       {/* AREA HASIL REKAPITULASI */}
       {stats && (
         <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mt-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <UnknownDoorsWarning
+            doors={stats.unknownDoors}
+            canManage={canManageDevices}
+            busy={isPending}
+            onAdded={handleProcess}
+          />
+
           {/* CARD 1: TOTAL SELURUH KARYAWAN */}
           <Card className="bg-cyan-500 text-white shadow-sm w-full">
             <CardHeader className="pb-2 border-b border-cyan-400/30">
@@ -264,7 +274,7 @@ export default function KonsolidasiPage() {
                 {stats.totalHadir.toLocaleString()}{" "}
                 <span className="text-sm font-normal opacity-75">Orang</span>
               </div>
-              <div className="grid grid-cols-2 gap-4 bg-cyan-600/50 p-3 rounded-lg text-sm">
+              <div className={`grid gap-4 bg-cyan-600/50 p-3 rounded-lg text-sm ${stats.hadirBelumDitentukan > 0 ? "grid-cols-3" : "grid-cols-2"}`}>
                 <div>
                   <div className="opacity-75 mb-1 flex items-center gap-1">
                     <MapPin className="h-3 w-3" /> Jakarta
@@ -281,6 +291,16 @@ export default function KonsolidasiPage() {
                     {stats.hadirKarawang.toLocaleString()}
                   </div>
                 </div>
+                {stats.hadirBelumDitentukan > 0 && (
+                  <div>
+                    <div className="opacity-75 mb-1 flex items-center gap-1">
+                      <MapPin className="h-3 w-3" /> Belum ditentukan
+                    </div>
+                    <div className="font-bold text-xl">
+                      {stats.hadirBelumDitentukan.toLocaleString()}
+                    </div>
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -303,7 +323,7 @@ export default function KonsolidasiPage() {
                 {stats.totalSecurity.toLocaleString()}{" "}
                 <span className="text-sm font-normal opacity-75">Personil</span>
               </div>
-              <div className="grid grid-cols-2 gap-4 bg-teal-600/50 p-3 rounded-lg text-sm">
+              <div className={`grid gap-4 bg-teal-600/50 p-3 rounded-lg text-sm ${stats.securityBelumDitentukan > 0 ? "grid-cols-3" : "grid-cols-2"}`}>
                 <div>
                   <div className="opacity-75 mb-1 flex items-center gap-1">
                     <MapPin className="h-3 w-3" /> Jakarta
@@ -320,6 +340,16 @@ export default function KonsolidasiPage() {
                     {stats.securityKarawang.toLocaleString()}
                   </div>
                 </div>
+                {stats.securityBelumDitentukan > 0 && (
+                  <div>
+                    <div className="opacity-75 mb-1 flex items-center gap-1">
+                      <MapPin className="h-3 w-3" /> Belum ditentukan
+                    </div>
+                    <div className="font-bold text-xl">
+                      {stats.securityBelumDitentukan.toLocaleString()}
+                    </div>
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>

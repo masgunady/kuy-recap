@@ -294,7 +294,7 @@ NIK, nama, dan data kehadiran adalah **data pribadi pegawai** (relevan dengan UU
    - Biostar: nama lokasi **tanpa awalan `[nn]`**, dinormalisasi (huruf besar, spasi dirapikan atau dibuang). Nomor `[nn]` dan Device ID disimpan sebagai informasi, bukan kunci tunggal.
    - Normalisasi wajib mengatasi spasi ganda dan beda ejaan seperti `DEPJUL` vs `DEP JUL`.
 2. **Perangkat pulang** tidak perlu Line. Biarkan `BELUM DITENTUKAN`. Arah tetap ditentukan dari kolom arah di CSV.
-3. **`BELUM DITENTUKAN` jangan dimasukkan diam-diam ke Karawang.** Tampilkan sebagai kategori sendiri. Selama keputusan ini belum final, test regresi memakai perilaku lama (Karawang) agar cocok dengan baseline.
+3. **`BELUM DITENTUKAN` jangan dimasukkan diam-diam ke Karawang.** Tampilkan sebagai kategori sendiri. **Diputuskan dan dikerjakan di Fase 3:** door tak dikenal dan Line ber-site `BELUM_DITENTUKAN` dihitung sebagai kategori sendiri (kartu "Belum ditentukan" muncul bila lebih dari 0; Total = Jakarta + Karawang + Belum ditentukan). Jakarta/Karawang dibaca dari kolom `site` Line, dan Line tanpa data Site memakai aturan lama (nama mengandung JAKARTA). Baseline sample tidak bergeser karena kategori itu kosong.
 4. **Peringatan device tak terdata** muncul saat rekap, hanya dari baris yang lolos filter masuk, dengan tombol tambah device langsung dari peringatan.
 5. **Satu daftar karyawan pengamanan** dengan NIK ternormalisasi (angka). NP asli (berhuruf) disimpan sebagai informasi.
 6. **SMTP production** memakai Google App Password. Mailtrap hanya untuk development.
@@ -326,7 +326,7 @@ Fase 3 dan 4 sengaja didahulukan sebelum forgot password karena langsung menyele
 2. Apakah spasi ganda pada tiga nama pintu (`[10] UTAS UTARA LT.1 UJUNG  B`, `[09] UTAS UTARA LT.1 UJUNG  A`, `[05] UTAS SELATAN LT.1  A`) memang berubah jadi spasi tunggal di Google Sheets?
 3. ~~Line dan Site untuk perangkat yang masih `BELUM DITENTUKAN`~~ Sudah diperbarui di sheet (2026-12-18), semua pintu di CSV sample terpetakan. Yang belum diverifikasi: kebenaran Line tiap perangkat di sheet dan nama asli `F010`.
 4. Bagaimana `READER MOBILE` bekerja (apakah menghasilkan baris `masuk`)?
-5. Bagaimana tampilan orang di device berstatus `BELUM DITENTUKAN` pada pembagian Jakarta/Karawang (kategori ketiga atau tetap Karawang sementara)? Tidak memengaruhi baseline saat ini karena kategori itu kosong pada sample, tetapi tetap perlu diputuskan untuk device baru (lihat 9.3).
+5. ~~Bagaimana tampilan orang di device berstatus `BELUM DITENTUKAN` pada pembagian Jakarta/Karawang (kategori ketiga atau tetap Karawang sementara)? Tidak memengaruhi baseline saat ini karena kategori itu kosong pada sample, tetapi tetap perlu diputuskan untuk device baru (lihat 9.3).~~ Diputuskan di Fase 3: kategori ketiga.
 6. Apakah perlu input tanggal untuk shift malam?
 7. Untuk mitigasi bencana, apakah tap **pulang** perlu ikut dipertimbangkan? Rekap hanya memakai tap masuk, sehingga orang yang sudah pulang tetap terhitung berada di Line terakhirnya.
 8. Apakah CSV mentah perlu disimpan, dan berapa lama history disimpan?

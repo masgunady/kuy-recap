@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { logoutAction } from "@/app/actions/auth-actions";
 
-export function Navbar() {
+export function Navbar({ canManageDevices = false }: { canManageDevices?: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -39,6 +39,9 @@ export function Navbar() {
       color: "text-cyan-400",
       bg: "bg-cyan-400",
     },
+    ...(canManageDevices
+      ? [{ href: "/devices", label: "Kelola Device", color: "text-slate-600", bg: "bg-slate-500" }]
+      : []),
   ];
 
   const currentRoute = routes.find((r) => r.href === pathname) || routes[0];

@@ -114,12 +114,4 @@ export function parseDevices(rows: string[][]): {
   return { devices, collisions, blank };
 }
 
-// Kunci pencarian device dari nama door di CSV. Aturannya sama dengan kunci yang disimpan saat migrasi:
-// FR -> kode Fnnn di dalam kurung, Biostar -> nama lokasi tanpa [nn], dinormalisasi.
-export function lookupKey(source: "FR" | "BIOSTAR", csvDoorName: string): string {
-  if (source === "FR") {
-    const m = csvDoorName.match(/\((F\d{3})\)\s*$/i);
-    return m ? m[1].toUpperCase() : doorKey(csvDoorName);
-  }
-  return doorKey(csvDoorName.trim().replace(/^\[\d+\]\s*/, ""));
-}
+export { lookupKey } from "../door-name";

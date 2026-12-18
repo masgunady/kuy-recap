@@ -39,6 +39,7 @@ export const lines = pgTable(
     id: id(),
     name: text("name").notNull(),
     site: siteEnum("site").notNull().default("BELUM_DITENTUKAN"),
+    isActive: boolean("is_active").notNull().default(true),
     ...timestamps,
   },
   (t) => [uniqueIndex("lines_name_uq").on(t.name)],

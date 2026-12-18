@@ -27,10 +27,10 @@ Turunan dari [ANALYZE.md](ANALYZE.md) bagian 10. Diperbarui 2026-12-18.
 - [x] Rate limit login, cek `is_active` di callback
 
 ## Fase 3: CRUD device
-- [ ] Halaman CRUD device dan line, dengan kolom Site eksplisit
-- [ ] Deteksi door tak dikenal saat rekap, hanya dari baris yang lolos filter masuk
-- [ ] Tombol tambah device dari peringatan, lalu hitung ulang tanpa upload ulang
-- [ ] Hentikan "tak terpetakan dihitung Karawang" (tampilkan sebagai kategori sendiri)
+- [x] Halaman CRUD device dan line, dengan kolom Site eksplisit
+- [x] Deteksi door tak dikenal saat rekap, hanya dari baris yang lolos filter masuk
+- [x] Tombol tambah device dari peringatan, lalu hitung ulang tanpa upload ulang
+- [x] Hentikan "tak terpetakan dihitung Karawang" (tampilkan sebagai kategori sendiri)
 
 ## Fase 4: CRUD karyawan
 - [ ] Halaman CRUD karyawan pengamanan, nonaktifkan saja (jangan hapus)

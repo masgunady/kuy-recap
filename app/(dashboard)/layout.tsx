@@ -2,6 +2,7 @@ import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { redirect } from "next/navigation";
 import { requireAccess } from "@/lib/auth/guard";
+import { can } from "@/lib/auth/authorize";
 
 export default async function DashboardLayout({
   children,
@@ -14,7 +15,7 @@ export default async function DashboardLayout({
 
   return (
     <div className="relative flex min-h-screen flex-col">
-      <Navbar />
+      <Navbar canManageDevices={can(access.role, "manage_devices")} />
       <div className="flex-1 container mx-auto">{children}</div>
       <Footer />
     </div>

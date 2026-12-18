@@ -1,13 +1,15 @@
 "use server";
 
-import { getSecurityNiks, getDoorMapping } from "@/lib/google-sheets";
+import { getSecurityNiks } from "@/lib/google-sheets";
 import { requireAccess, denialMessage } from "@/lib/auth/guard";
+import { can } from "@/lib/auth/authorize";
+import { loadDeviceMaster } from "@/lib/devices/queries";
 import { computeRecap, CsvFormatError, type RecapStats } from "@/lib/recap";
 
 export type { MultiLinePerson } from "@/lib/recap";
 
 export type RecapResult =
-  | { success: true; stats: RecapStats }
+  | { success: true; stats: RecapStats; canManageDevices: boolean }
   | { success: false; error: string };
 
 export async function processCombinedCsv(
@@ -25,9 +27,10 @@ export async function processCombinedCsv(
     return { success: false, error: "Harap upload kedua file" };
 
   try {
-    const [securityNiks, doorToLine] = await Promise.all([
+    // NIK pengamanan masih dari Sheets (sampai Fase 4). Device dan Line dari database.
+    const [securityNiks, master] = await Promise.all([
       getSecurityNiks("BIOSTAR"),
-      getDoorMapping(),
+      loadDeviceMaster(),
     ]);
 
     const stats = computeRecap({
@@ -36,9 +39,10 @@ export async function processCombinedCsv(
       startTime,
       endTime,
       securityNiks: new Set(securityNiks),
-      doorToLine,
+      doorToLine: master.doorToLine,
+      lineSites: master.lineSites,
     });
-    return { success: true, stats };
+    return { success: true, stats, canManageDevices: can(access.role, "manage_devices") };
   } catch (error) {
     if (error instanceof CsvFormatError) {
       return { success: false, error: error.message };

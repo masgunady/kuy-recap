@@ -4,8 +4,8 @@ import { config } from "dotenv";
 import { existsSync, readFileSync } from "fs";
 import Papa from "papaparse";
 import { describe, expect, it } from "vitest";
-import { doorKey } from "@/lib/door-name";
-import { lookupKey } from "@/lib/db/import-parse";
+import { doorKey, lookupKey } from "@/lib/door-name";
+import { buildDeviceMaster } from "@/lib/devices/master";
 import { computeRecap } from "@/lib/recap";
 import { BASELINE } from "./baseline-expected";
 
@@ -19,7 +19,7 @@ describe.skipIf(!available)("baseline dengan master dari DB", () => {
     const { db, devices, lines, securityEmployees } = await import("@/lib/db");
     const { eq } = await import("drizzle-orm");
     const devs = await db
-      .select({ source: devices.source, doorName: devices.doorName, doorKey: devices.doorKey, line: lines.name })
+      .select({ source: devices.source, doorName: devices.doorName, doorKey: devices.doorKey, line: lines.name, lineName: lines.name, lineSite: lines.site })
       .from(devices)
       .innerJoin(lines, eq(devices.lineId, lines.id))
       .where(eq(devices.isActive, true));
@@ -36,12 +36,14 @@ describe.skipIf(!available)("baseline dengan master dari DB", () => {
   for (const [name, b] of Object.entries(BASELINE)) {
     it(`angka identik dengan baseline ${name}`, async () => {
       const { devs, securityNiks } = await loadMaster();
-      const doorToLine = Object.fromEntries(devs.map((d) => [doorKey(d.doorName), d.line]));
+      const { doorToLine, lineSites } = buildDeviceMaster(devs);
       const r = computeRecap({
         frCsv: frCsv(), biostarCsv: biostarCsv(),
-        startTime: b.start, endTime: b.end, securityNiks, doorToLine,
+        startTime: b.start, endTime: b.end, securityNiks, doorToLine, lineSites,
       });
       expect(r).toMatchObject(b.totals);
+      expect(r.unknownDoors).toEqual([]);
+      expect(r.hadirBelumDitentukan).toBe(0);
       expect(Object.fromEntries(r.lineStats.map((l) => [l.lineName, l.total]))).toEqual(b.lines);
       if (b.multiLine) expect(r.multiLine.map((p) => p.nik).sort()).toEqual(b.multiLine);
     });

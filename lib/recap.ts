@@ -1,6 +1,6 @@
 import Papa from "papaparse";
 import { normalizeNik } from "./nik-normalizer";
-import { doorKey } from "./door-name";
+import { deviceMapKey, doorKey } from "./door-name";
 
 export const UNCLASSIFIED_LINE = "Belum Terklasifikasi";
 
@@ -45,13 +45,27 @@ export type MultiLinePerson = {
   taps: Omit<Tap, "sortKey">[];
 };
 
+export type Site = "JAKARTA" | "KARAWANG" | "BELUM_DITENTUKAN";
+
+// Door yang lolos filter masuk dan jam tetapi tidak ada di master device.
+export type UnknownDoor = {
+  source: "FR" | "BIOSTAR";
+  doorName: string;
+  taps: number;
+  people: number;
+};
+
 export type RecapStats = {
   totalHadir: number;
   hadirJakarta: number;
   hadirKarawang: number;
+  // Orang yang Line finalnya tak terpetakan atau ber-site BELUM_DITENTUKAN. Tidak dihitung Karawang.
+  hadirBelumDitentukan: number;
   totalSecurity: number;
   securityJakarta: number;
   securityKarawang: number;
+  securityBelumDitentukan: number;
+  unknownDoors: UnknownDoor[];
   lineStats: { lineName: string; total: number }[];
   multiLine: MultiLinePerson[];
 };
@@ -93,8 +107,22 @@ export type RecapInput = {
   endTime: string;
   securityNiks: ReadonlySet<string>;
   // kunci = doorKey(nama door), nilai = nama Line
+  // Kunci cadangan `${source}:${kunci device}` (lihat deviceMapKey) juga diterima.
   doorToLine: Readonly<Record<string, string>>;
+  // nama Line -> Site. Line yang tidak ada di sini memakai aturan lama (nama mengandung JAKARTA).
+  lineSites?: Readonly<Record<string, Site>>;
 };
+
+// Site sebuah Line. "Belum Terklasifikasi" (door tak dikenal) selalu BELUM_DITENTUKAN.
+export function siteOfLine(
+  lineName: string,
+  lineSites?: Readonly<Record<string, Site>>,
+): Site {
+  if (lineName === UNCLASSIFIED_LINE) return "BELUM_DITENTUKAN";
+  const explicit = lineSites?.[lineName];
+  if (explicit) return explicit;
+  return lineName.toUpperCase().includes("JAKARTA") ? "JAKARTA" : "KARAWANG";
+}
 
 const BIOSTAR_VALID_STATUSES = ["Verify Success", "Verify Success(Card Only)"];
 
@@ -104,6 +132,7 @@ export function computeRecap(input: RecapInput): RecapStats {
 
   // Setiap orang hanya dihitung di SATU Line: Line dari tap masuk terakhirnya.
   const people = new Map<string, PersonRecord>();
+  const unknown = new Map<string, UnknownDoor & { niks: Set<string> }>();
 
   function addTap(
     doorName: string,
@@ -113,7 +142,20 @@ export function computeRecap(input: RecapInput): RecapStats {
     source: "FR" | "Biostar",
   ) {
     if (!doorName || !nik) return;
-    const lineName = doorToLine[doorKey(doorName)] || UNCLASSIFIED_LINE;
+    const dbSource = source === "FR" ? "FR" : "BIOSTAR";
+    const known =
+      doorToLine[doorKey(doorName)] || doorToLine[deviceMapKey(dbSource, doorName)];
+    const lineName = known || UNCLASSIFIED_LINE;
+    if (!known) {
+      const k = deviceMapKey(dbSource, doorName);
+      let u = unknown.get(k);
+      if (!u) {
+        u = { source: dbSource, doorName, taps: 0, people: 0, niks: new Set() };
+        unknown.set(k, u);
+      }
+      u.taps++;
+      u.niks.add(nik);
+    }
 
     let person = people.get(nik);
     if (!person) {
@@ -187,31 +229,40 @@ export function computeRecap(input: RecapInput): RecapStats {
     }
   }
 
-  return aggregate(people, securityNiks);
+  const stats = aggregate(people, securityNiks, input.lineSites);
+  stats.unknownDoors = [...unknown.values()]
+    .map(({ niks, ...u }) => ({ ...u, people: niks.size }))
+    .sort((a, b) => b.taps - a.taps || a.doorName.localeCompare(b.doorName));
+  return stats;
 }
 
 export function aggregate(
   people: Map<string, PersonRecord>,
   securityNiks: ReadonlySet<string>,
+  lineSites?: Readonly<Record<string, Site>>,
 ): RecapStats {
   let totalHadir = 0;
   let hadirJakarta = 0;
+  let hadirBelum = 0;
   let totalSecurity = 0;
   let securityJakarta = 0;
+  let securityBelum = 0;
   const lineCount: Record<string, number> = {};
   const multiLine: MultiLinePerson[] = [];
 
   for (const person of people.values()) {
     person.taps.sort(compareTaps);
     const finalLine = person.taps[person.taps.length - 1].lineName;
-    const isJakarta = finalLine.toUpperCase().includes("JAKARTA");
+    const site = siteOfLine(finalLine, lineSites);
     const isSecurity = securityNiks.has(person.nik);
 
     totalHadir++;
-    if (isJakarta) hadirJakarta++;
+    if (site === "JAKARTA") hadirJakarta++;
+    else if (site === "BELUM_DITENTUKAN") hadirBelum++;
     if (isSecurity) {
       totalSecurity++;
-      if (isJakarta) securityJakarta++;
+      if (site === "JAKARTA") securityJakarta++;
+      else if (site === "BELUM_DITENTUKAN") securityBelum++;
     }
     lineCount[finalLine] = (lineCount[finalLine] ?? 0) + 1;
 
@@ -239,10 +290,13 @@ export function aggregate(
   return {
     totalHadir,
     hadirJakarta,
-    hadirKarawang: totalHadir - hadirJakarta,
+    hadirKarawang: totalHadir - hadirJakarta - hadirBelum,
+    hadirBelumDitentukan: hadirBelum,
     totalSecurity,
     securityJakarta,
-    securityKarawang: totalSecurity - securityJakarta,
+    securityKarawang: totalSecurity - securityJakarta - securityBelum,
+    securityBelumDitentukan: securityBelum,
+    unknownDoors: [],
     lineStats: Object.keys(lineCount)
       .map((lineName) => ({ lineName, total: lineCount[lineName] }))
       .sort((a, b) => a.lineName.localeCompare(b.lineName)),

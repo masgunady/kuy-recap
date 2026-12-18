@@ -127,14 +127,112 @@ describe("computeRecap", () => {
     expect(r.lineStats.reduce((a, l) => a + l.total, 0)).toBe(r.totalHadir);
   });
 
-  it("door tak dikenal menjadi Belum Terklasifikasi dan dihitung Karawang", () => {
+  it("door tak dikenal menjadi kategori sendiri, tidak dihitung Karawang", () => {
     const r = computeRecap({
       ...base,
       frCsv: fr("1,A,B,16/12/2026 07:00:00,FR-BARU (F099),Reader - In"),
       biostarCsv: bio(),
     });
     expect(r.lineStats).toEqual([{ lineName: UNCLASSIFIED_LINE, total: 1 }]);
+    expect(r.hadirKarawang).toBe(0);
+    expect(r.hadirBelumDitentukan).toBe(1);
+    expect(r.hadirJakarta + r.hadirKarawang + r.hadirBelumDitentukan).toBe(r.totalHadir);
+  });
+
+  it("pengamanan di door tak dikenal masuk kategori belum ditentukan", () => {
+    const r = computeRecap({
+      ...base,
+      frCsv: fr("Q211,A,B,16/12/2026 07:00:00,FR-BARU (F099),Reader - In"),
+      biostarCsv: bio(),
+    });
+    expect(r.totalSecurity).toBe(1);
+    expect(r.securityBelumDitentukan).toBe(1);
+    expect(r.securityKarawang).toBe(0);
+  });
+
+  it("Site dibaca dari lineSites, bukan dari substring nama Line", () => {
+    const r = computeRecap({
+      ...base,
+      lineSites: { SDM: "JAKARTA", "LINI A": "BELUM_DITENTUKAN" },
+      frCsv: fr("1,A,B,16/12/2026 07:00:00,FR-A (F001),Reader - In"),
+      biostarCsv: bio("2026-12-16 07:00:00,[01] SDM,Verify Success,Masuk,2,B"),
+    });
+    expect(r.hadirJakarta).toBe(1);
+    expect(r.hadirBelumDitentukan).toBe(1);
+    expect(r.hadirKarawang).toBe(0);
+  });
+
+  it("Line tanpa entri lineSites memakai aturan lama (nama mengandung JAKARTA)", () => {
+    const r = computeRecap({
+      ...base,
+      lineSites: {},
+      frCsv: fr("1,A,B,16/12/2026 07:00:00,FR-A (F001),Reader - In"),
+      biostarCsv: bio("2026-12-16 07:00:00,[02] KOTA JAKARTA,Verify Success,Masuk,2,B"),
+    });
+    expect(r.hadirJakarta).toBe(1);
     expect(r.hadirKarawang).toBe(1);
+  });
+
+  describe("deteksi door tak dikenal", () => {
+    const frRows = [
+      "1,A,B,16/12/2026 07:00:00,FR-BARU (F099),Reader - In",
+      "1,A,B,16/12/2026 07:05:00,FR-BARU (F099),Reader - In",
+      "2,C,D,16/12/2026 07:10:00,FR-BARU (F099),Reader - In",
+    ];
+    const run = (over = {}) =>
+      computeRecap({ ...base, frCsv: fr(...frRows), biostarCsv: bio(), ...over });
+
+    it("menghitung jumlah tap dan jumlah orang per door", () => {
+      expect(run().unknownDoors).toEqual([
+        { source: "FR", doorName: "FR-BARU (F099)", taps: 3, people: 2 },
+      ]);
+    });
+
+    it("hanya dari baris yang lolos filter masuk: tap pulang tidak memunculkan peringatan", () => {
+      const r = computeRecap({
+        ...base,
+        frCsv: fr(
+          "1,A,B,16/12/2026 07:00:00,FR-PULANG (F098),Reader - Out",
+          "1,A,B,16/12/2026 07:00:00,FR-A (F001),Reader - In",
+        ),
+        biostarCsv: bio(
+          "2026-12-16 07:00:00,[77] PULANG UTARA,Verify Success,PULANG,5,X",
+          "2026-12-16 07:00:00,[78] GAGAL,Verify Fail,Masuk,5,X",
+        ),
+      });
+      expect(r.unknownDoors).toEqual([]);
+    });
+
+    it("hanya dari baris yang lolos filter jam", () => {
+      expect(run({ startTime: "08:00", endTime: "09:00" }).unknownDoors).toEqual([]);
+      expect(run({ startTime: "07:00", endTime: "07:05" }).unknownDoors).toEqual([
+        { source: "FR", doorName: "FR-BARU (F099)", taps: 2, people: 1 },
+      ]);
+    });
+
+    it("Biostar: nomor [nn] dan spasi tidak membuat door yang sama terhitung dua", () => {
+      const r = computeRecap({
+        ...base,
+        frCsv: fr(),
+        biostarCsv: bio(
+          "2026-12-16 07:00:00,[50] LOBI  BARU,Verify Success,Masuk,1,A",
+          "2026-12-16 07:01:00,[51] LOBI BARU,Verify Success,Masuk,2,B",
+        ),
+      });
+      expect(r.unknownDoors).toHaveLength(1);
+      expect(r.unknownDoors[0]).toMatchObject({ source: "BIOSTAR", taps: 2, people: 2 });
+    });
+
+    it("door yang sudah terdaftar tidak muncul, termasuk lewat kunci device (Fnnn)", () => {
+      const r = computeRecap({
+        ...base,
+        doorToLine: { ...base.doorToLine, "FR:F099": "LINI A" },
+        frCsv: fr(...frRows),
+        biostarCsv: bio(),
+      });
+      expect(r.unknownDoors).toEqual([]);
+      expect(r.lineStats).toEqual([{ lineName: "LINI A", total: 2 }]);
+    });
   });
 
   it("door dengan spasi ganda tetap terpetakan", () => {

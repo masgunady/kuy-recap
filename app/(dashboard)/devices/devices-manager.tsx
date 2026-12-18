@@ -1,0 +1,314 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import {
+  createDeviceAction,
+  createLineAction,
+  setDeviceActiveAction,
+  setLineActiveAction,
+  updateDeviceAction,
+  updateLineAction,
+  type ActionResult,
+} from "@/app/actions/device-actions";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+
+type Site = "JAKARTA" | "KARAWANG" | "BELUM_DITENTUKAN";
+type LineRow = { id: string; name: string; site: Site; isActive: boolean; activeDevices: number };
+type DeviceRow = {
+  id: string;
+  source: "FR" | "BIOSTAR";
+  doorName: string;
+  doorKey: string;
+  deviceCode: string | null;
+  deviceId: string | null;
+  ip: string | null;
+  lineId: string;
+  lineName: string;
+  isActive: boolean;
+};
+
+const SITE_LABEL: Record<Site, string> = {
+  JAKARTA: "Jakarta",
+  KARAWANG: "Karawang",
+  BELUM_DITENTUKAN: "Belum ditentukan",
+};
+
+const selectClass =
+  "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500";
+
+function useRun() {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  function run(fn: () => Promise<ActionResult>, onOk?: () => void) {
+    setError(null);
+    start(async () => {
+      try {
+        const r = await fn();
+        if (r.ok) {
+          onOk?.();
+          router.refresh();
+        } else setError(r.error);
+      } catch {
+        setError("Gagal menghubungi server.");
+      }
+    });
+  }
+  return { pending, error, run };
+}
+
+function ErrorBox({ message }: { message: string | null }) {
+  if (!message) return null;
+  return (
+    <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-2 text-sm text-red-700">
+      {message}
+    </div>
+  );
+}
+
+function StatusBadge({ active }: { active: boolean }) {
+  return (
+    <span
+      className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${active ? "bg-emerald-100 text-emerald-700" : "bg-slate-200 text-slate-600"}`}
+    >
+      {active ? "Aktif" : "Nonaktif"}
+    </span>
+  );
+}
+
+function LineSection({ lines }: { lines: LineRow[] }) {
+  const { pending, error, run } = useRun();
+  const [editing, setEditing] = useState<LineRow | null>(null);
+  const [name, setName] = useState("");
+  const [site, setSite] = useState<Site>("BELUM_DITENTUKAN");
+
+  function reset() {
+    setEditing(null);
+    setName("");
+    setSite("BELUM_DITENTUKAN");
+  }
+  function startEdit(l: LineRow) {
+    setEditing(l);
+    setName(l.name);
+    setSite(l.site);
+  }
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    run(
+      () => (editing ? updateLineAction(editing.id, { name, site }) : createLineAction({ name, site })),
+      reset,
+    );
+  }
+
+  return (
+    <Card className="border-sky-100 shadow-sm">
+      <CardHeader className="border-b bg-slate-50/50 py-3">
+        <CardTitle className="text-base">Line</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4 pt-4">
+        <form onSubmit={submit} className="grid gap-3 md:grid-cols-[1fr_200px_auto] items-end">
+          <div>
+            <Label htmlFor="line-name" className="mb-1 block text-xs">Nama Line</Label>
+            <Input id="line-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} required />
+          </div>
+          <div>
+            <Label htmlFor="line-site" className="mb-1 block text-xs">Site</Label>
+            <select id="line-site" className={selectClass} value={site} onChange={(e) => setSite(e.target.value as Site)}>
+              {(Object.keys(SITE_LABEL) as Site[]).map((s) => (
+                <option key={s} value={s}>{SITE_LABEL[s]}</option>
+              ))}
+            </select>
+          </div>
+          <div className="flex gap-2">
+            <Button type="submit" disabled={pending} className="bg-sky-600 hover:bg-sky-700 text-white">
+              {editing ? "Simpan" : "Tambah Line"}
+            </Button>
+            {editing && (
+              <Button type="button" variant="outline" onClick={reset}>Batal</Button>
+            )}
+          </div>
+        </form>
+        <ErrorBox message={error} />
+        <div className="overflow-x-auto">
+          <Table className="min-w-[520px]">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Nama</TableHead>
+                <TableHead>Site</TableHead>
+                <TableHead className="text-right">Device aktif</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Aksi</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {lines.map((l) => (
+                <TableRow key={l.id} className={l.isActive ? "" : "opacity-60"}>
+                  <TableCell className="font-medium">{l.name}</TableCell>
+                  <TableCell>{SITE_LABEL[l.site]}</TableCell>
+                  <TableCell className="text-right tabular-nums">{l.activeDevices}</TableCell>
+                  <TableCell><StatusBadge active={l.isActive} /></TableCell>
+                  <TableCell className="space-x-2 text-right whitespace-nowrap">
+                    <Button size="sm" variant="outline" disabled={pending} onClick={() => startEdit(l)}>Ubah</Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={pending}
+                      onClick={() => run(() => setLineActiveAction(l.id, !l.isActive))}
+                    >
+                      {l.isActive ? "Nonaktifkan" : "Aktifkan"}
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+const EMPTY_DEVICE = { source: "FR" as "FR" | "BIOSTAR", doorName: "", deviceCode: "", deviceId: "", ip: "", lineId: "" };
+
+function DeviceSection({ lines, devices }: { lines: LineRow[]; devices: DeviceRow[] }) {
+  const { pending, error, run } = useRun();
+  const [editing, setEditing] = useState<DeviceRow | null>(null);
+  const [form, setForm] = useState(EMPTY_DEVICE);
+  const [filter, setFilter] = useState("");
+  const set = <K extends keyof typeof EMPTY_DEVICE>(k: K, v: (typeof EMPTY_DEVICE)[K]) =>
+    setForm((f) => ({ ...f, [k]: v }));
+
+  const selectable = lines.filter((l) => l.isActive || l.id === editing?.lineId);
+
+  function reset() {
+    setEditing(null);
+    setForm(EMPTY_DEVICE);
+  }
+  function startEdit(d: DeviceRow) {
+    setEditing(d);
+    setForm({
+      source: d.source,
+      doorName: d.doorName,
+      deviceCode: d.deviceCode ?? "",
+      deviceId: d.deviceId ?? "",
+      ip: d.ip ?? "",
+      lineId: d.lineId,
+    });
+  }
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    run(() => (editing ? updateDeviceAction(editing.id, form) : createDeviceAction(form)), reset);
+  }
+
+  const q = filter.trim().toLowerCase();
+  const shown = q
+    ? devices.filter((d) => `${d.doorName} ${d.lineName} ${d.deviceCode ?? ""} ${d.ip ?? ""}`.toLowerCase().includes(q))
+    : devices;
+
+  return (
+    <Card className="border-sky-100 shadow-sm">
+      <CardHeader className="border-b bg-slate-50/50 py-3">
+        <CardTitle className="text-base">Device ({devices.length})</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4 pt-4">
+        <form onSubmit={submit} className="grid gap-3 md:grid-cols-6 items-end">
+          <div>
+            <Label htmlFor="dev-source" className="mb-1 block text-xs">Sumber</Label>
+            <select id="dev-source" className={selectClass} value={form.source} onChange={(e) => set("source", e.target.value as "FR" | "BIOSTAR")}>
+              <option value="FR">FR</option>
+              <option value="BIOSTAR">Biostar</option>
+            </select>
+          </div>
+          <div className="md:col-span-3">
+            <Label htmlFor="dev-door" className="mb-1 block text-xs">Nama door (persis seperti di CSV)</Label>
+            <Input id="dev-door" value={form.doorName} onChange={(e) => set("doorName", e.target.value)} maxLength={200} required />
+          </div>
+          <div className="md:col-span-2">
+            <Label htmlFor="dev-line" className="mb-1 block text-xs">Line</Label>
+            <select id="dev-line" className={selectClass} value={form.lineId} onChange={(e) => set("lineId", e.target.value)} required>
+              <option value="">Pilih Line…</option>
+              {selectable.map((l) => (
+                <option key={l.id} value={l.id}>{l.name} ({SITE_LABEL[l.site]})</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <Label htmlFor="dev-code" className="mb-1 block text-xs">Kode (opsional)</Label>
+            <Input id="dev-code" value={form.deviceCode} onChange={(e) => set("deviceCode", e.target.value)} maxLength={20} />
+          </div>
+          <div>
+            <Label htmlFor="dev-id" className="mb-1 block text-xs">Device ID (opsional)</Label>
+            <Input id="dev-id" value={form.deviceId} onChange={(e) => set("deviceId", e.target.value)} maxLength={40} />
+          </div>
+          <div>
+            <Label htmlFor="dev-ip" className="mb-1 block text-xs">IP (opsional)</Label>
+            <Input id="dev-ip" value={form.ip} onChange={(e) => set("ip", e.target.value)} maxLength={15} />
+          </div>
+          <div className="md:col-span-3 flex gap-2">
+            <Button type="submit" disabled={pending} className="bg-sky-600 hover:bg-sky-700 text-white">
+              {editing ? "Simpan" : "Tambah Device"}
+            </Button>
+            {editing && <Button type="button" variant="outline" onClick={reset}>Batal</Button>}
+          </div>
+        </form>
+        <p className="text-xs text-muted-foreground">
+          Kunci pencocokan dihitung otomatis: FR memakai kode (Fnnn) di akhir nama, Biostar memakai nama lokasi tanpa awalan [nn].
+        </p>
+        <ErrorBox message={error} />
+        <Input placeholder="Cari door, Line, kode, atau IP…" value={filter} onChange={(e) => setFilter(e.target.value)} />
+        <div className="overflow-x-auto max-h-[600px] overflow-y-auto">
+          <Table className="min-w-[760px]">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Sumber</TableHead>
+                <TableHead>Nama door</TableHead>
+                <TableHead>Kunci</TableHead>
+                <TableHead>Line</TableHead>
+                <TableHead>IP</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Aksi</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {shown.map((d) => (
+                <TableRow key={d.id} className={d.isActive ? "" : "opacity-60"}>
+                  <TableCell className="text-xs">{d.source}</TableCell>
+                  <TableCell className="text-xs">{d.doorName}</TableCell>
+                  <TableCell className="font-mono text-[11px] text-muted-foreground">{d.doorKey}</TableCell>
+                  <TableCell className="text-xs whitespace-nowrap">{d.lineName}</TableCell>
+                  <TableCell className="text-xs">{d.ip ?? "-"}</TableCell>
+                  <TableCell><StatusBadge active={d.isActive} /></TableCell>
+                  <TableCell className="space-x-2 text-right whitespace-nowrap">
+                    <Button size="sm" variant="outline" disabled={pending} onClick={() => startEdit(d)}>Ubah</Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={pending}
+                      onClick={() => run(() => setDeviceActiveAction(d.id, !d.isActive))}
+                    >
+                      {d.isActive ? "Nonaktifkan" : "Aktifkan"}
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+export function DevicesManager({ lines, devices }: { lines: LineRow[]; devices: DeviceRow[] }) {
+  return (
+    <div className="space-y-6">
+      <LineSection lines={lines} />
+      <DeviceSection lines={lines} devices={devices} />
+    </div>
+  );
+}
