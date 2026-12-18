@@ -1,7 +1,7 @@
 // Query token reset password. Menerima executor (db atau transaksi) supaya bisa diuji dalam transaksi rollback.
 import { and, eq, gt, isNull, lt } from "drizzle-orm";
 import { auditLogs, db, passwordResetTokens, users } from "@/lib/db";
-import { resetExpiry } from "./reset-token";
+import { resetExpiry, RESET_TOKEN_TTL_MS } from "./reset-token";
 
 export type Exec = Pick<typeof db, "select" | "insert" | "update" | "delete">;
 export type TxExec = Exec & Pick<typeof db, "transaction">;
@@ -17,10 +17,10 @@ export async function findUserByEmail(exec: Exec, email: string): Promise<ResetU
 }
 
 /** Batalkan semua token lama user (dipakai, kedaluwarsa, maupun aktif), buang token kedaluwarsa siapa pun, lalu simpan yang baru. */
-export async function issueResetToken(exec: Exec, userId: string, tokenHash: string, now: Date) {
+export async function issueResetToken(exec: Exec, userId: string, tokenHash: string, now: Date, ttlMs: number = RESET_TOKEN_TTL_MS) {
   await exec.delete(passwordResetTokens).where(eq(passwordResetTokens.userId, userId));
   await exec.delete(passwordResetTokens).where(lt(passwordResetTokens.expiresAt, now));
-  await exec.insert(passwordResetTokens).values({ userId, tokenHash, expiresAt: resetExpiry(now) });
+  await exec.insert(passwordResetTokens).values({ userId, tokenHash, expiresAt: resetExpiry(now, ttlMs) });
 }
 
 /** Tanpa mengubah apa pun: apakah token masih bisa dipakai (untuk halaman reset). */

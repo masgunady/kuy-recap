@@ -24,9 +24,10 @@ describe("authorize", () => {
     expect(authorize(user(), "history").ok).toBe(true);
     expect(authorize(user(), "manage_devices")).toEqual({ ok: false, reason: "forbidden" });
     expect(authorize(user(), "manage_employees")).toEqual({ ok: false, reason: "forbidden" });
+    expect(authorize(user(), "manage_users")).toEqual({ ok: false, reason: "forbidden" });
   });
   it("admin boleh semuanya", () => {
-    for (const p of ["recap", "history", "manage_devices", "manage_employees"] as const)
+    for (const p of ["recap", "history", "manage_devices", "manage_employees", "manage_users"] as const)
       expect(authorize(user({ role: "admin" }), p).ok).toBe(true);
   });
   it("role tak dikenal ditolak", () => {

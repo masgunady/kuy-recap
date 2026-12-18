@@ -43,6 +43,13 @@
       "when": 1797637299132,
       "tag": "0005_lumpy_blob",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797638035801,
+      "tag": "0006_petite_layla_miller",
+      "breakpoints": true
     }
   ]
 }

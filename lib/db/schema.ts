@@ -11,6 +11,7 @@ import {
   timestamp,
   uniqueIndex,
   uuid,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { v7 as uuidv7 } from "uuid";
 
@@ -102,6 +103,9 @@ export const users = pgTable(
     isActive: boolean("is_active").notNull().default(true),
     // Diisi saat password diganti lewat reset. Sesi JWT yang diterbitkan sebelum waktu ini ditolak.
     passwordChangedAt: timestamp("password_changed_at", { withTimezone: true }),
+    // Admin yang membuat akun (Fase 6b). Null untuk akun hasil seed atau bila pembuatnya dihapus.
+    createdBy: uuid("created_by").references((): AnyPgColumn => users.id, { onDelete: "set null" }),
+    lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
     ...timestamps,
   },
   (t) => [uniqueIndex("users_email_uq").on(t.email)],

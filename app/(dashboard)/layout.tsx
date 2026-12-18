@@ -19,6 +19,7 @@ export default async function DashboardLayout({
         canViewHistory={can(access.role, "history")}
         canManageDevices={can(access.role, "manage_devices")}
         canManageEmployees={can(access.role, "manage_employees")}
+        canManageUsers={can(access.role, "manage_users")}
       />
       <div className="flex-1 container mx-auto">{children}</div>
       <Footer />

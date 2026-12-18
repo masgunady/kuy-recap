@@ -1,4 +1,6 @@
-// Seed akun pertama (tanpa sign-up publik). Idempotent: bila email sudah ada, hanya password/role yang diperbarui.
+// Seed akun pertama atau jalur darurat bila semua admin terkunci (tanpa sign-up publik).
+// Bila email sudah ada, skrip berhenti kecuali ADMIN_OVERWRITE=true; saat menimpa, password diganti, akun
+// diaktifkan, dan semua sesi lama dicabut.
 // Env: ADMIN_EMAIL (wajib), ADMIN_NAME (opsional), ADMIN_ROLE (admin|operator, default admin),
 //      ADMIN_PASSWORD (opsional; bila kosong, diminta lewat prompt tersembunyi).
 import { config } from "dotenv";
@@ -27,11 +29,19 @@ async function main() {
   if (bad) throw new Error(bad);
 
   const { db, users } = await import("../lib/db");
+  const { eq } = await import("drizzle-orm");
+  const [existing] = await db.select({ id: users.id }).from(users).where(eq(users.email, email));
+  if (existing && process.env.ADMIN_OVERWRITE !== "true")
+    throw new Error(`User ${email} sudah ada. Set ADMIN_OVERWRITE=true untuk menimpa password/role (jalur darurat).`);
   const passwordHash = await bcrypt.hash(password, 12);
+  const now = new Date();
   await db
     .insert(users)
     .values({ email, name, role, passwordHash })
-    .onConflictDoUpdate({ target: users.email, set: { name, role, passwordHash, isActive: true } });
+    .onConflictDoUpdate({
+      target: users.email,
+      set: { name, role, passwordHash, isActive: true, passwordChangedAt: now, updatedAt: now },
+    });
   console.log(`User ${email} (${role}) siap.`);
   process.exit(0);
 }

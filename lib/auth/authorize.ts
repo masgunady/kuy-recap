@@ -7,11 +7,12 @@ export type Permission =
   | "history" // simpan, lihat, dan ekspor history rekap (Fase 5)
   | "delete_history" // hapus history rekap (admin saja)
   | "manage_devices" // CRUD device dan line (Fase 3)
-  | "manage_employees"; // CRUD karyawan pengamanan (Fase 4)
+  | "manage_employees" // CRUD karyawan pengamanan (Fase 4)
+  | "manage_users"; // kelola akun: buat, ubah role, aktif/nonaktif, kirim reset (Fase 6b, admin saja)
 
 const OPERATOR: Permission[] = ["recap", "history"];
 const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
-  admin: new Set<Permission>([...OPERATOR, "delete_history", "manage_devices", "manage_employees"]),
+  admin: new Set<Permission>([...OPERATOR, "delete_history", "manage_devices", "manage_employees", "manage_users"]),
   operator: new Set<Permission>(OPERATOR),
 };
 

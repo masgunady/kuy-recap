@@ -47,6 +47,17 @@ Turunan dari [ANALYZE.md](ANALYZE.md) bagian 10. Diperbarui 2026-12-18.
 - [x] SMTP Google App Password lewat env var (Mailtrap hanya untuk dev)
 - [x] Respons generik dan rate limit
 
+## Fase 6b: Manajemen user (admin saja)
+- [x] Permission `manage_users` (admin), halaman `/users`, menu "Kelola User" hanya untuk admin
+- [x] Daftar user: email, nama, role, status, dibuat oleh, tanggal dibuat, login terakhir (bisa diurutkan)
+- [x] Buat akun lewat email undangan (password acak, tautan set password 72 jam, memakai ulang alur token Fase 6)
+- [x] Kolom `users.created_by` dan `users.last_login_at` (migrasi 0006)
+- [x] Ubah role dan aktif/nonaktif, tanpa hapus permanen
+- [x] Pengaman: tidak boleh mengubah diri sendiri, aktor harus admin aktif, baris admin dikunci (serentak aman)
+- [x] Admin memicu undangan ulang / reset password user lain (jeda 5 menit, admin tidak melihat password)
+- [x] Audit buat akun, ubah role, aktif/nonaktif, kirim undangan/reset (tanpa data sensitif)
+- [x] Efek ke sesi: role dan status dibaca ulang dari DB tiap request, tanpa pencabutan sesi untuk perubahan role
+
 ## Fase 7: Penutupan
 - [ ] Jalankan hasil Sheets dan DB berdampingan sampai sama
 - [ ] Hapus `googleapis` dan rotasi atau cabut kredensial service account
@@ -61,5 +72,5 @@ Turunan dari [ANALYZE.md](ANALYZE.md) bagian 10. Diperbarui 2026-12-18.
 - [ ] Input tanggal untuk shift malam
 - [ ] Perlukah tap pulang dipertimbangkan untuk mitigasi bencana
 - [ ] Penyimpanan CSV mentah dan masa retensi history
-- [ ] Daftar user, role, dan siapa yang membuat akun
+- [x] Daftar user, role, dan siapa yang membuat akun (Fase 6b: akun hanya dibuat admin)
 - [ ] Target deploy

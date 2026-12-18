@@ -8,6 +8,7 @@ import { canLogin } from "@/lib/auth/authorize";
 import { createLoginLimiter, loginKeys } from "@/lib/auth/rate-limit";
 import { refreshToken, type AppToken } from "@/lib/auth/session";
 import { pgAttemptStore } from "@/lib/auth/rate-limit-store";
+import { touchLastLogin } from "@/lib/users/queries";
 
 export class RateLimitedError extends CredentialsSignin {
   code = "rate_limited";
@@ -44,6 +45,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           return null;
         }
         await limiter.succeed(keys);
+        // Informasi saja: gagal mencatat tidak boleh menggagalkan login.
+        await touchLastLogin(db, user.id, new Date()).catch(() => {});
         return { id: user.id, email: user.email, name: user.name };
       },
     }),

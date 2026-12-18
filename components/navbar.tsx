@@ -20,10 +20,12 @@ export function Navbar({
   canManageDevices = false,
   canManageEmployees = false,
   canViewHistory = false,
+  canManageUsers = false,
 }: {
   canManageDevices?: boolean;
   canManageEmployees?: boolean;
   canViewHistory?: boolean;
+  canManageUsers?: boolean;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -55,6 +57,9 @@ export function Navbar({
       : []),
     ...(canManageEmployees
       ? [{ href: "/employees", label: "Kelola Karyawan", color: "text-slate-600", bg: "bg-slate-500" }]
+      : []),
+    ...(canManageUsers
+      ? [{ href: "/users", label: "Kelola User", color: "text-slate-600", bg: "bg-slate-500" }]
       : []),
   ];
 
