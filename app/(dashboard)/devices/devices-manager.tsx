@@ -132,6 +132,12 @@ function LineSection({ lines }: { lines: LineRow[] }) {
   const [name, setName] = useState("");
   const [site, setSite] = useState<Site>("BELUM_DITENTUKAN");
   const [confirm, setConfirm] = useState<LineRow | null>(null);
+  const [filter, setFilter] = useState("");
+
+  const q = filter.trim().toLowerCase();
+  const shown = q
+    ? lines.filter((l) => `${l.name} ${SITE_LABEL[l.site]}`.toLowerCase().includes(q))
+    : lines;
 
   function startAdd() {
     clear();
@@ -211,9 +217,10 @@ function LineSection({ lines }: { lines: LineRow[] }) {
           onCancel={() => setConfirm(null)}
           onConfirm={() => confirm && run(() => setLineActiveAction(confirm.id, false), () => setConfirm(null))}
         />
-        <div className="overflow-x-auto">
-          <Table className="min-w-[520px]">
-            <TableHeader>
+        <Input placeholder="Cari nama Line atau Site…" value={filter} onChange={(e) => setFilter(e.target.value)} />
+        <div>
+          <Table className="min-w-[520px]" containerClassName="h-[calc(100vh-26rem)] overflow-y-auto">
+            <TableHeader className="[&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:bg-slate-50 [&_th]:shadow-[inset_0_-1px_0_var(--color-border)]">
               <TableRow>
                 <TableHead>Nama</TableHead>
                 <TableHead>Site</TableHead>
@@ -223,7 +230,7 @@ function LineSection({ lines }: { lines: LineRow[] }) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {lines.map((l) => (
+              {shown.map((l) => (
                 <TableRow key={l.id} className={l.isActive ? "" : "opacity-60"}>
                   <TableCell className="font-medium">{l.name}</TableCell>
                   <TableCell>{SITE_LABEL[l.site]}</TableCell>
@@ -247,6 +254,11 @@ function LineSection({ lines }: { lines: LineRow[] }) {
             </TableBody>
           </Table>
         </div>
+        <p className="text-xs text-muted-foreground">
+          {shown.length === 0
+            ? "Tidak ada Line yang cocok."
+            : `Menampilkan ${shown.length.toLocaleString()} dari ${lines.length.toLocaleString()} Line`}
+        </p>
       </CardContent>
     </Card>
   );
