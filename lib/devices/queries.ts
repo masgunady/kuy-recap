@@ -30,7 +30,9 @@ export async function listLines() {
       name: lines.name,
       site: lines.site,
       isActive: lines.isActive,
-      activeDevices: sql<number>`(select count(*)::int from ${devices} where ${devices.lineId} = ${lines.id} and ${devices.isActive})`,
+      // "lines"."id" harus diberi awalan tabel: tanpa itu Drizzle menulis "id" saja, yang di dalam subquery
+      // dibaca sebagai devices.id (hasil selalu 0).
+      activeDevices: sql<number>`(select count(*)::int from ${devices} where ${devices.lineId} = "lines"."id" and ${devices.isActive})`,
     })
     .from(lines)
     .orderBy(asc(lines.name));

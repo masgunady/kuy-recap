@@ -72,4 +72,15 @@ describe.skipIf(!available)("baseline dengan master dari DB", () => {
     }
     expect(mismatches).toEqual([]);
   });
+
+  it("jumlah device aktif per Line (halaman Line) sama dengan hitungan join langsung", async () => {
+    const { listLines } = await import("@/lib/devices/queries");
+    const { devs } = await loadMaster();
+    const expected = new Map<string, number>();
+    for (const d of devs) expected.set(d.lineName, (expected.get(d.lineName) ?? 0) + 1);
+    const rows = await listLines();
+    for (const l of rows) expect(l.activeDevices, l.name).toBe(expected.get(l.name) ?? 0);
+    expect(rows.reduce((a, l) => a + l.activeDevices, 0)).toBe(devs.length);
+    expect(devs.length).toBeGreaterThan(0);
+  });
 });
