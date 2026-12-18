@@ -347,7 +347,7 @@ function DeviceSection({ lines, devices }: { lines: LineRow[]; devices: DeviceRo
           }}
         />
         <div>
-          <Table className="min-w-[800px]" containerClassName="max-h-[600px] overflow-y-auto">
+          <Table className="min-w-[800px]" containerClassName="h-[calc(100vh-26rem)] overflow-y-auto">
             <TableHeader className="[&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:bg-slate-50 [&_th]:shadow-[inset_0_-1px_0_var(--color-border)]">
               <TableRow>
                 <TableHead className="w-12">No</TableHead>
