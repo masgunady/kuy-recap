@@ -13,6 +13,7 @@ import {
 } from "@/app/actions/device-actions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { NativeSelect } from "@/components/ui/native-select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -46,9 +47,6 @@ const SITE_LABEL: Record<Site, string> = {
   KARAWANG: "Karawang",
   BELUM_DITENTUKAN: "Belum ditentukan",
 };
-
-const selectClass =
-  "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500";
 
 function useRun() {
   const router = useRouter();
@@ -165,11 +163,11 @@ function LineSection({ lines }: { lines: LineRow[] }) {
           </div>
           <div>
             <Label htmlFor="line-site" className="mb-1 block text-xs">Site</Label>
-            <select id="line-site" className={selectClass} value={site} onChange={(e) => setSite(e.target.value as Site)}>
+            <NativeSelect id="line-site" value={site} onChange={(e) => setSite(e.target.value as Site)}>
               {(Object.keys(SITE_LABEL) as Site[]).map((s) => (
                 <option key={s} value={s}>{SITE_LABEL[s]}</option>
               ))}
-            </select>
+            </NativeSelect>
           </div>
           <div className="flex gap-2">
             <Button type="submit" disabled={pending} className="bg-sky-600 hover:bg-sky-700 text-white">
@@ -344,19 +342,19 @@ function DeviceSection({ lines, devices }: { lines: LineRow[]; devices: DeviceRo
                 <div className="grid gap-4 md:grid-cols-3">
                   <div>
                     <Label htmlFor="dev-source" className="mb-1 block text-xs">Sumber</Label>
-                    <select id="dev-source" className={selectClass} value={form.source} onChange={(e) => set("source", e.target.value as "FR" | "BIOSTAR")}>
+                    <NativeSelect id="dev-source" value={form.source} onChange={(e) => set("source", e.target.value as "FR" | "BIOSTAR")}>
                       <option value="FR">FR</option>
                       <option value="BIOSTAR">Biostar</option>
-                    </select>
+                    </NativeSelect>
                   </div>
                   <div className="md:col-span-2">
                     <Label htmlFor="dev-line" className="mb-1 block text-xs">Line</Label>
-                    <select id="dev-line" className={selectClass} value={form.lineId} onChange={(e) => set("lineId", e.target.value)} required>
+                    <NativeSelect id="dev-line" value={form.lineId} onChange={(e) => set("lineId", e.target.value)} required>
                       <option value="">Pilih Line…</option>
                       {selectable.map((l) => (
                         <option key={l.id} value={l.id}>{l.name} ({SITE_LABEL[l.site]})</option>
                       ))}
-                    </select>
+                    </NativeSelect>
                   </div>
                 </div>
                 <div>

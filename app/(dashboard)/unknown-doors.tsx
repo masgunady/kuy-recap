@@ -4,12 +4,10 @@ import { useEffect, useState } from "react";
 import { AlertTriangle, Loader2 } from "lucide-react";
 import { addDeviceFromWarningAction, listActiveLinesAction } from "@/app/actions/device-actions";
 import type { UnknownDoor } from "@/lib/recap";
+import { NativeSelect } from "@/components/ui/native-select";
 import { Button } from "@/components/ui/button";
 
 type LineOption = { id: string; name: string; site: string };
-
-const selectClass =
-  "h-8 rounded-md border border-input bg-white px-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500";
 
 function Row({
   door,
@@ -46,9 +44,10 @@ function Row({
         </span>
         {canManage && (
           <span className="ml-auto flex items-center gap-2">
-            <select
+            <NativeSelect
+              wrapperClassName="w-44"
               aria-label={`Line untuk ${door.doorName}`}
-              className={selectClass}
+              className="h-8 bg-white text-xs focus-visible:ring-amber-500"
               value={lineId}
               onChange={(e) => setLineId(e.target.value)}
               disabled={saving || busy}
@@ -57,7 +56,7 @@ function Row({
               {lines.map((l) => (
                 <option key={l.id} value={l.id}>{l.name}</option>
               ))}
-            </select>
+            </NativeSelect>
             <Button size="sm" disabled={!lineId || saving || busy} onClick={add} className="h-8 bg-amber-600 text-white hover:bg-amber-700">
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Tambah device"}
             </Button>
