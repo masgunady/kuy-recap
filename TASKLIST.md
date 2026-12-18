@@ -21,10 +21,10 @@ Turunan dari [ANALYZE.md](ANALYZE.md) bagian 10. Diperbarui 2026-12-18.
 - [x] Bandingkan hasil DB dengan baseline pada CSV yang sama
 
 ## Fase 2: Auth
-- [ ] Tabel `users`, NextAuth Credentials, role `admin` dan `operator`
-- [ ] Seed admin pertama, tanpa sign-up publik
-- [ ] `proxy.ts` untuk redirect, ditambah cek otorisasi di setiap server action
-- [ ] Rate limit login, cek `is_active` di callback
+- [x] Tabel `users`, NextAuth Credentials, role `admin` dan `operator`
+- [x] Seed admin pertama, tanpa sign-up publik
+- [x] `proxy.ts` untuk redirect, ditambah cek otorisasi di setiap server action
+- [x] Rate limit login, cek `is_active` di callback
 
 ## Fase 3: CRUD device
 - [ ] Halaman CRUD device dan line, dengan kolom Site eksplisit

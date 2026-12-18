@@ -1,9 +1,13 @@
 "use server";
 
+import { requireAccess, denialMessage } from "@/lib/auth/guard";
 import Papa from "papaparse";
 import { getSecurityNiks } from '@/lib/google-sheets'
 
 export async function processFrCsv(formData: FormData) {
+  const access = await requireAccess("recap");
+  if (!access.ok) return { success: false, error: denialMessage(access) };
+
   const file = formData.get("file") as File;
 
   if (!file) {

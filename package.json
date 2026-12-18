@@ -10,9 +10,11 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "seed:admin": "tsx scripts/seed-admin.ts"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "dotenv": "^18.0.10",
@@ -20,6 +22,7 @@
     "googleapis": "^171.4.0",
     "lucide-react": "^0.575.0",
     "next": "16.5.2",
+    "next-auth": "5.0.0-beta.32",
     "papaparse": "^5.5.3",
     "postgres": "^4.3.0",
     "radix-ui": "^1.4.3",

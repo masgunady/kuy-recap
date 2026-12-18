@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
+import { logoutAction } from "@/app/actions/auth-actions";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -87,6 +88,9 @@ export function Navbar() {
                 </Link>
               ))}
             </div>
+            <form action={logoutAction} className="mt-8">
+              <Button type="submit" variant="outline" className="w-full">Keluar</Button>
+            </form>
           </SheetContent>
         </Sheet>
       </div>

@@ -1,6 +1,7 @@
 "use server";
 
 import { getSecurityNiks, getDoorMapping } from "@/lib/google-sheets";
+import { requireAccess, denialMessage } from "@/lib/auth/guard";
 import { computeRecap, CsvFormatError, type RecapStats } from "@/lib/recap";
 
 export type { MultiLinePerson } from "@/lib/recap";
@@ -12,6 +13,9 @@ export type RecapResult =
 export async function processCombinedCsv(
   formData: FormData,
 ): Promise<RecapResult> {
+  const access = await requireAccess("recap");
+  if (!access.ok) return { success: false, error: denialMessage(access) };
+
   const fileFr = formData.get("fileFr") as File | null;
   const fileBiostar = formData.get("fileBiostar") as File | null;
   const startTime = (formData.get("startTime") as string) || "00:00";

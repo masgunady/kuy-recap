@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   index,
+  integer,
   pgEnum,
   pgTable,
   text,
@@ -13,16 +14,17 @@ import { v7 as uuidv7 } from "uuid";
 
 export const siteEnum = pgEnum("site", ["JAKARTA", "KARAWANG", "BELUM_DITENTUKAN"]);
 export const deviceSourceEnum = pgEnum("device_source", ["FR", "BIOSTAR"]);
+export const userRoleEnum = pgEnum("user_role", ["admin", "operator"]);
 
 // Primary key UUIDv7 (berurutan menurut waktu, jadi index tetap rapat). Dibuat di aplikasi karena
 // Postgres 17 belum punya uuidv7(); default gen_random_uuid() hanya jaring pengaman untuk insert manual.
-const id = () =>
+export const id = () =>
   uuid("id")
     .primaryKey()
     .$defaultFn(() => uuidv7())
     .default(sql`gen_random_uuid()`);
 
-const timestamps = {
+export const timestamps = {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
@@ -83,3 +85,27 @@ export const securityEmployees = pgTable(
   },
   (t) => [uniqueIndex("security_employees_nik_uq").on(t.nik)],
 );
+
+// Akun aplikasi. Tidak ada sign-up publik: akun dibuat lewat skrip seed (Fase 2) atau admin (nanti).
+// Email disimpan huruf kecil. Dinonaktifkan lewat is_active, tidak dihapus.
+export const users = pgTable(
+  "users",
+  {
+    id: id(),
+    email: text("email").notNull(),
+    passwordHash: text("password_hash").notNull(),
+    name: text("name").notNull(),
+    role: userRoleEnum("role").notNull().default("operator"),
+    isActive: boolean("is_active").notNull().default(true),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex("users_email_uq").on(t.email)],
+);
+
+// Penghitung percobaan login gagal untuk rate limit. Disimpan di Postgres karena counter in-memory
+// tidak dibagi antar instance serverless. Kunci: `email:<email>` atau `ip:<ip>`.
+export const loginAttempts = pgTable("login_attempts", {
+  key: text("key").primaryKey(),
+  count: integer("count").notNull().default(0),
+  windowStart: timestamp("window_start", { withTimezone: true }).notNull().defaultNow(),
+});
