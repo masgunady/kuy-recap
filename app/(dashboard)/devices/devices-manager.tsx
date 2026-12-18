@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type Site = "JAKARTA" | "KARAWANG" | "BELUM_DITENTUKAN";
@@ -306,9 +307,17 @@ function DeviceSection({ lines, devices }: { lines: LineRow[]; devices: DeviceRo
 
 export function DevicesManager({ lines, devices }: { lines: LineRow[]; devices: DeviceRow[] }) {
   return (
-    <div className="space-y-6">
-      <LineSection lines={lines} />
-      <DeviceSection lines={lines} devices={devices} />
-    </div>
+    <Tabs defaultValue="device" className="space-y-4">
+      <TabsList>
+        <TabsTrigger value="device">Device ({devices.length})</TabsTrigger>
+        <TabsTrigger value="line">Line ({lines.length})</TabsTrigger>
+      </TabsList>
+      <TabsContent value="device">
+        <DeviceSection lines={lines} devices={devices} />
+      </TabsContent>
+      <TabsContent value="line">
+        <LineSection lines={lines} />
+      </TabsContent>
+    </Tabs>
   );
 }
