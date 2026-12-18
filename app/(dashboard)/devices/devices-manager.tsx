@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   createDeviceAction,
@@ -227,6 +227,8 @@ function LineSection({ lines }: { lines: LineRow[] }) {
   );
 }
 
+const PAGE_SIZE = 40;
+
 const EMPTY_DEVICE = { source: "FR" as "FR" | "BIOSTAR", doorName: "", deviceCode: "", deviceId: "", ip: "", lineId: "" };
 
 function DeviceSection({ lines, devices }: { lines: LineRow[]; devices: DeviceRow[] }) {
@@ -236,6 +238,8 @@ function DeviceSection({ lines, devices }: { lines: LineRow[]; devices: DeviceRo
   const [form, setForm] = useState(EMPTY_DEVICE);
   const [filter, setFilter] = useState("");
   const [confirm, setConfirm] = useState<DeviceRow | null>(null);
+  const [visible, setVisible] = useState(PAGE_SIZE);
+  const sentinelRef = useRef<HTMLTableRowElement>(null);
   const set = <K extends keyof typeof EMPTY_DEVICE>(k: K, v: (typeof EMPTY_DEVICE)[K]) =>
     setForm((f) => ({ ...f, [k]: v }));
 
@@ -272,6 +276,23 @@ function DeviceSection({ lines, devices }: { lines: LineRow[]; devices: DeviceRo
   const shown = q
     ? devices.filter((d) => `${d.doorName} ${d.lineName} ${d.deviceCode ?? ""} ${d.ip ?? ""}`.toLowerCase().includes(q))
     : devices;
+  const rendered = shown.slice(0, visible);
+  const hasMore = rendered.length < shown.length;
+
+  // Infinite scroll: saat penanda di dasar tabel terlihat, tampilkan 40 baris berikutnya.
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el || !hasMore) return;
+    const root = el.closest<HTMLElement>('[data-slot="table-container"]');
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) setVisible((v) => v + PAGE_SIZE);
+      },
+      { root, rootMargin: "80px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hasMore, visible]);
 
   return (
     <Card className="border-sky-100 shadow-sm">
@@ -283,11 +304,16 @@ function DeviceSection({ lines, devices }: { lines: LineRow[]; devices: DeviceRo
       </CardHeader>
       <CardContent className="space-y-4 pt-4">
         {!open && !confirm && <ErrorBox message={error} />}
-        <Input placeholder="Cari door, Line, kode, atau IP…" value={filter} onChange={(e) => setFilter(e.target.value)} />
+        <Input placeholder="Cari door, Line, kode, atau IP…" value={filter} onChange={(e) => {
+            setFilter(e.target.value);
+            setVisible(PAGE_SIZE);
+          }}
+        />
         <div>
-          <Table className="min-w-[760px]" containerClassName="max-h-[600px] overflow-y-auto">
+          <Table className="min-w-[800px]" containerClassName="max-h-[600px] overflow-y-auto">
             <TableHeader className="[&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:bg-slate-50 [&_th]:shadow-[inset_0_-1px_0_var(--color-border)]">
               <TableRow>
+                <TableHead className="w-12">No</TableHead>
                 <TableHead>Sumber</TableHead>
                 <TableHead>Nama door</TableHead>
                 <TableHead>Kunci</TableHead>
@@ -298,8 +324,9 @@ function DeviceSection({ lines, devices }: { lines: LineRow[]; devices: DeviceRo
               </TableRow>
             </TableHeader>
             <TableBody>
-              {shown.map((d) => (
+              {rendered.map((d, i) => (
                 <TableRow key={d.id} className={d.isActive ? "" : "opacity-60"}>
+                  <TableCell className="text-xs text-muted-foreground tabular-nums">{i + 1}</TableCell>
                   <TableCell className="text-xs">{d.source}</TableCell>
                   <TableCell className="text-xs">{d.doorName}</TableCell>
                   <TableCell className="font-mono text-[11px] text-muted-foreground">{d.doorKey}</TableCell>
@@ -321,9 +348,19 @@ function DeviceSection({ lines, devices }: { lines: LineRow[]; devices: DeviceRo
                   </TableCell>
                 </TableRow>
               ))}
+              {hasMore && (
+                <TableRow ref={sentinelRef}>
+                  <TableCell colSpan={8} className="py-3 text-center text-xs text-muted-foreground">
+                    Memuat lebih banyak…
+                  </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </div>
+        <p className="text-xs text-muted-foreground">
+          Menampilkan {rendered.length.toLocaleString()} dari {shown.length.toLocaleString()} device
+        </p>
       </CardContent>
 
       <Dialog open={open} onOpenChange={(o) => !pending && setOpen(o)}>
