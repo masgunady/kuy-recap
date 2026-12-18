@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Pencil, UserCheck, UserX } from "lucide-react";
 import {
   applyEmployeeImportAction,
   createEmployeeAction,
@@ -47,6 +48,17 @@ function ErrorBox({ message }: { message: string | null }) {
     <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-2 text-sm text-red-700">
       {message}
     </div>
+  );
+}
+
+// Teks bebas: boleh membungkus, dipotong 2 baris, isi lengkap lewat tooltip.
+function TextCell({ value }: { value: string | null }) {
+  return (
+    <TableCell className="whitespace-normal text-xs">
+      <div className="line-clamp-2 break-words" title={value ?? undefined}>
+        {value ?? "-"}
+      </div>
+    </TableCell>
   );
 }
 
@@ -318,10 +330,20 @@ export function EmployeesManager({ employees }: { employees: EmployeeRow[] }) {
             setVisible(PAGE_SIZE);
           }}
         />
-        <Table className="min-w-[800px]" containerClassName="h-[calc(100vh-26rem)] overflow-y-auto">
+        {/* Layout tetap: kolom identitas berlebar tetap, kolom teks bebas berbagi sisa lebar dan dipotong 2 baris. */}
+        <Table className="table-fixed min-w-[720px] md:min-w-0" containerClassName="h-[calc(100vh-26rem)] overflow-y-auto">
+          <colgroup>
+            <col className="w-12" />
+            <col className="w-36" />
+            <col className="w-[28%]" />
+            <col className="w-[26%]" />
+            <col />
+            <col className="w-24" />
+            <col className="w-24" />
+          </colgroup>
           <TableHeader className="[&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:bg-slate-50 [&_th]:shadow-[inset_0_-1px_0_var(--color-border)]">
             <TableRow>
-              <TableHead className="w-12">No</TableHead>
+              <TableHead>No</TableHead>
               <TableHead>NIK</TableHead>
               <TableHead>Nama</TableHead>
               <TableHead>Jabatan</TableHead>
@@ -336,28 +358,45 @@ export function EmployeesManager({ employees }: { employees: EmployeeRow[] }) {
                 <TableCell className="text-xs text-muted-foreground tabular-nums">{i + 1}</TableCell>
                 <TableCell className="font-mono text-xs">
                   {e.nik}
-                  {e.npAsli !== e.nik && <span className="ml-1 text-muted-foreground">({e.npAsli})</span>}
+                  {e.npAsli !== e.nik && (
+                    <div className="truncate text-[11px] text-muted-foreground" title={`NP asli: ${e.npAsli}`}>
+                      {e.npAsli}
+                    </div>
+                  )}
                 </TableCell>
-                <TableCell className="text-xs">{e.nama ?? "-"}</TableCell>
-                <TableCell className="text-xs">{e.jabatan ?? "-"}</TableCell>
-                <TableCell className="text-xs">{e.unitKerja ?? "-"}</TableCell>
+                <TextCell value={e.nama} />
+                <TextCell value={e.jabatan} />
+                <TextCell value={e.unitKerja} />
                 <TableCell>
                   <StatusBadge active={e.isActive} />
                 </TableCell>
-                <TableCell className="space-x-2 text-right whitespace-nowrap">
-                  <Button size="sm" variant="outline" disabled={pending} onClick={() => startEdit(e)}>
-                    Ubah
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={pending}
-                    onClick={() =>
-                      e.isActive ? (setError(null), setConfirm(e)) : run(() => setEmployeeActiveAction(e.id, true))
-                    }
-                  >
-                    {e.isActive ? "Nonaktifkan" : "Aktifkan"}
-                  </Button>
+                <TableCell className="text-right">
+                  <div className="flex justify-end gap-1">
+                    <Button
+                      size="icon"
+                      variant="outline"
+                      className="h-8 w-8"
+                      disabled={pending}
+                      onClick={() => startEdit(e)}
+                      aria-label={`Ubah ${e.nama ?? e.nik}`}
+                      title="Ubah"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="outline"
+                      className="h-8 w-8"
+                      disabled={pending}
+                      onClick={() =>
+                        e.isActive ? (setError(null), setConfirm(e)) : run(() => setEmployeeActiveAction(e.id, true))
+                      }
+                      aria-label={`${e.isActive ? "Nonaktifkan" : "Aktifkan"} ${e.nama ?? e.nik}`}
+                      title={e.isActive ? "Nonaktifkan" : "Aktifkan"}
+                    >
+                      {e.isActive ? <UserX className="h-4 w-4" /> : <UserCheck className="h-4 w-4" />}
+                    </Button>
+                  </div>
                 </TableCell>
               </TableRow>
             ))}
