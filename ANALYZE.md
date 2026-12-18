@@ -150,25 +150,35 @@ Urut dari yang paling berdampak.
 
 ## 6. Baseline untuk pengujian
 
-Acuan hasil yang benar untuk pasangan CSV sample, rentang **06:00–10:59**, daftar karyawan REV (1), dan perangkat gabungan (semua pintu terpetakan):
+Dihitung ulang pada 2026-12-18 dengan aturan **Line final**, menjalankan logika [cross-action.ts](app/actions/cross-action.ts) terhadap sheet Google yang sudah diperbarui (291 NP pengamanan, 84 pemetaan pintu) dan CSV sample 16/12/2026 (`docs/samples/absensi-fr.csv` dan `absensi-biostar.csv`). Semua pintu di CSV terpetakan: tidak ada "Belum Terklasifikasi" dan tidak ada "BELUM DITENTUKAN".
 
-| | Nilai |
-|---|---|
-| Total / Jakarta / Karawang | 1.822 / 258 / 1.564 |
-| Pengamanan (Jakarta / Karawang) | 121 (10 / 111) |
-| LINI A | 475 |
-| LINI B / SDM / TASGANU / PITA CUKAI | 228 / 191 / 159 / 143 |
-| UGAM / MAKO / DAFASUM / UTILITAS | 120 / 105 / 59 / 32 |
-| PUSYANTEK / BML / WTP / LSP | 20 / 19 / 6 / 5 |
-| JAKARTA | 258 |
-| BELUM DITENTUKAN | 127 |
-| Belum Terklasifikasi | 0 |
+| | 06:00–10:59 | 00:00–23:59 |
+|---|---|---|
+| Total | 1.822 | 1.853 |
+| Jakarta / Karawang | 258 / 1.564 | 268 / 1.585 |
+| Pengamanan (Jakarta / Karawang) | 121 (10 / 111) | 128 (10 / 118) |
+| LINI A | 480 | 482 |
+| LINI B | 228 | 229 |
+| SDM | 190 | 192 |
+| TASGANU | 159 | 159 |
+| PITA CUKAI | 143 | 143 |
+| UGAM | 120 | 120 |
+| MAKO | 104 | 111 |
+| DAFASUM | 59 | 68 |
+| UTILITAS | 32 | 32 |
+| PUSYANTEK | 19 | 19 |
+| BML | 19 | 19 |
+| WTP | 6 | 6 |
+| LSP | 5 | 5 |
+| JAKARTA | 258 | 268 |
+| Belum Terklasifikasi | 0 | 0 |
+| Jumlah semua Line | 1.822 | 1.853 |
 
-> **Baseline ini dihitung dengan aturan lama (set unik per Line) dan harus dibuat ulang.** Angka Total, Pengamanan, dan nilai tabel per Line dapat bergeser 1 per orang yang tap di lebih dari satu Line. Jakarta/Karawang juga bergeser bila ada orang yang tap lintas kota. Data untuk membuat ulang baseline (daftar REV (1) dan perangkat gabungan) tidak ada di `docs/samples`, jadi belum dihitung. Sampai itu dikerjakan, pakai angka di bawah hanya sebagai referensi arah.
+Orang yang tap di lebih dari satu Line pada sample ini: `6901` (SDM lalu LINI A) dan `7223` (MAKO lalu LINI A) di kedua rentang, serta `7048` (PUSYANTEK lalu WTP) hanya pada rentang 06:00–10:59. Semuanya dihitung sekali di Line final.
 
-Aturan uji untuk aplikasi baru: dengan input dan master data yang sama, hasilnya **harus identik**. Selisih yang sah terhadap aplikasi lama hanya dua: (a) LINI A 300 menjadi 475 dan Belum Terklasifikasi 185 menjadi 0, karena pencocokan nama sudah menormalisasi spasi; (b) pergeseran 1 per orang yang tap di lebih dari satu Line, karena aturan Line final (bagian 3 dan 4.5). Selain itu hasilnya harus identik.
+Perbedaan terhadap baseline lama (aturan set unik per Line, perangkat gabungan): Total, Jakarta/Karawang, dan Pengamanan pada 06:00–10:59 sama. Per Line bergeser karena tiga orang di atas dan karena perangkat yang sudah ditentukan Line-nya (dulu sekitar 127 orang masuk `BELUM DITENTUKAN`, kini kategori itu kosong pada sample). Angka ini bergantung pada isi sheet pada tanggal di atas. Jika sheet berubah, jalankan ulang sebelum dipakai sebagai acuan.
 
-Catatan: 127 orang di `BELUM DITENTUKAN` akan berpindah ke Line yang benar setelah device ditentukan. Pembagian Jakarta/Karawang tidak berubah selama Line-nya tidak mengandung kata "JAKARTA".
+Aturan uji untuk aplikasi baru: dengan input dan master data yang sama, hasilnya **harus identik**. Selisih yang sah terhadap aplikasi lama hanya dua: (a) LINI A 300 menjadi 475 dan Belum Terklasifikasi 185 menjadi 0, karena pencocokan nama sudah menormalisasi spasi; (b) pergeseran 1 per orang yang tap di lebih dari satu Line, karena aturan Line final (bagian 3 dan 4.5). Selain itu hasilnya harus identik dengan tabel di atas.
 
 ---
 
@@ -314,9 +324,9 @@ Fase 3 dan 4 sengaja didahulukan sebelum forgot password karena langsung menyele
 
 1. Apakah halaman `/fr` dan `/biostar` dihapus?
 2. Apakah spasi ganda pada tiga nama pintu (`[10] UTAS UTARA LT.1 UJUNG  B`, `[09] UTAS UTARA LT.1 UJUNG  A`, `[05] UTAS SELATAN LT.1  A`) memang berubah jadi spasi tunggal di Google Sheets?
-3. Line dan Site untuk perangkat yang masih `BELUM DITENTUKAN` (`F001`, `F010`, `F029`–`F032`, `[44] REGISTRASI JAKARTA`) dan nama asli `F010`.
+3. ~~Line dan Site untuk perangkat yang masih `BELUM DITENTUKAN`~~ Sudah diperbarui di sheet (2026-12-18), semua pintu di CSV sample terpetakan. Yang belum diverifikasi: kebenaran Line tiap perangkat di sheet dan nama asli `F010`.
 4. Bagaimana `READER MOBILE` bekerja (apakah menghasilkan baris `masuk`)?
-5. Bagaimana tampilan orang di device berstatus `BELUM DITENTUKAN` pada pembagian Jakarta/Karawang (kategori ketiga atau tetap Karawang sementara)?
+5. Bagaimana tampilan orang di device berstatus `BELUM DITENTUKAN` pada pembagian Jakarta/Karawang (kategori ketiga atau tetap Karawang sementara)? Tidak memengaruhi baseline saat ini karena kategori itu kosong pada sample, tetapi tetap perlu diputuskan untuk device baru (lihat 9.3).
 6. Apakah perlu input tanggal untuk shift malam?
 7. Untuk mitigasi bencana, apakah tap **pulang** perlu ikut dipertimbangkan? Rekap hanya memakai tap masuk, sehingga orang yang sudah pulang tetap terhitung berada di Line terakhirnya.
 8. Apakah CSV mentah perlu disimpan, dan berapa lama history disimpan?
