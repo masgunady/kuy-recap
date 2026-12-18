@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, ArrowUpDown, Pencil, UserCheck, UserX } from "lucide-react";
+import { Pencil, UserCheck, UserX } from "lucide-react";
 import {
   applyEmployeeImportAction,
   createEmployeeAction,
@@ -15,6 +15,8 @@ import {
 import { checkNp } from "@/lib/employees/validation";
 import { nextSort, sortEmployees, type Sort, type SortKey } from "@/lib/employees/sort";
 import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
+import { SortButton, ariaSortOf } from "@/components/ui/sort-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -60,32 +62,6 @@ function TextCell({ value }: { value: string | null }) {
         {value ?? "-"}
       </div>
     </TableCell>
-  );
-}
-
-function SortButton({
-  label,
-  sortKey,
-  sort,
-  onSort,
-}: {
-  label: string;
-  sortKey: SortKey;
-  sort: Sort;
-  onSort: (k: SortKey) => void;
-}) {
-  const active = sort?.key === sortKey;
-  const Icon = !active ? ArrowUpDown : sort.dir === "asc" ? ArrowUp : ArrowDown;
-  return (
-    <button
-      type="button"
-      onClick={() => onSort(sortKey)}
-      title={`Urutkan berdasarkan ${label}`}
-      className={`inline-flex items-center gap-1 rounded px-1 -mx-1 hover:bg-slate-200/60 focus-visible:outline-2 focus-visible:outline-sky-500 ${active ? "text-slate-900" : ""}`}
-    >
-      {label}
-      <Icon className={`h-3.5 w-3.5 ${active ? "" : "opacity-40"}`} aria-hidden />
-    </button>
   );
 }
 
@@ -318,8 +294,7 @@ export function EmployeesManager({ employees }: { employees: EmployeeRow[] }) {
   const rendered = shown.slice(0, visible);
   const hasMore = rendered.length < shown.length;
   const activeCount = employees.filter((e) => e.isActive).length;
-  const ariaSort = (k: SortKey) =>
-    sort?.key === k ? (sort.dir === "asc" ? ("ascending" as const) : ("descending" as const)) : undefined;
+  const ariaSort = (k: SortKey) => ariaSortOf(sort, k);
   function toggleSort(k: SortKey) {
     setSort((cur) => nextSort(cur, k));
     setVisible(PAGE_SIZE);
@@ -415,30 +390,18 @@ export function EmployeesManager({ employees }: { employees: EmployeeRow[] }) {
                 </TableCell>
                 <TableCell className="text-right">
                   <div className="flex justify-end gap-1">
-                    <Button
-                      size="icon"
-                      variant="outline"
-                      className="h-8 w-8"
-                      disabled={pending}
-                      onClick={() => startEdit(e)}
-                      aria-label={`Ubah ${e.nama ?? e.nik}`}
-                      title="Ubah"
-                    >
+                    <IconButton label={`Ubah ${e.nama ?? e.nik}`} disabled={pending} onClick={() => startEdit(e)}>
                       <Pencil className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="outline"
-                      className="h-8 w-8"
+                    </IconButton>
+                    <IconButton
+                      label={`${e.isActive ? "Nonaktifkan" : "Aktifkan"} ${e.nama ?? e.nik}`}
                       disabled={pending}
                       onClick={() =>
                         e.isActive ? (setError(null), setConfirm(e)) : run(() => setEmployeeActiveAction(e.id, true))
                       }
-                      aria-label={`${e.isActive ? "Nonaktifkan" : "Aktifkan"} ${e.nama ?? e.nik}`}
-                      title={e.isActive ? "Nonaktifkan" : "Aktifkan"}
                     >
                       {e.isActive ? <UserX className="h-4 w-4" /> : <UserCheck className="h-4 w-4" />}
-                    </Button>
+                    </IconButton>
                   </div>
                 </TableCell>
               </TableRow>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import { Pencil, Power, PowerOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
   createDeviceAction,
@@ -12,6 +13,10 @@ import {
   type ActionResult,
 } from "@/app/actions/device-actions";
 import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
+import { SortButton, ariaSortOf } from "@/components/ui/sort-button";
+import { nextSort } from "@/lib/table-sort";
+import { sortDevices, sortLines, type DeviceSort, type DeviceSortKey, type LineSort, type LineSortKey } from "@/lib/devices/sort";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Input } from "@/components/ui/input";
@@ -133,11 +138,18 @@ function LineSection({ lines }: { lines: LineRow[] }) {
   const [site, setSite] = useState<Site>("BELUM_DITENTUKAN");
   const [confirm, setConfirm] = useState<LineRow | null>(null);
   const [filter, setFilter] = useState("");
+  const [sort, setSort] = useState<LineSort>(null);
 
   const q = filter.trim().toLowerCase();
-  const shown = q
+  const filtered = q
     ? lines.filter((l) => `${l.name} ${SITE_LABEL[l.site]}`.toLowerCase().includes(q))
     : lines;
+  const shown = sortLines(filtered, sort);
+  const th = (key: LineSortKey, label: string) => (
+    <TableHead aria-sort={ariaSortOf(sort, key)} className={key === "activeDevices" ? "text-right" : undefined}>
+      <SortButton label={label} sortKey={key} sort={sort} onSort={(k) => setSort((c) => nextSort(c, k))} />
+    </TableHead>
+  );
 
   function startAdd() {
     clear();
@@ -222,11 +234,11 @@ function LineSection({ lines }: { lines: LineRow[] }) {
           <Table className="min-w-[520px]" containerClassName="h-[calc(100vh-26rem)] overflow-y-auto">
             <TableHeader className="[&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:bg-slate-50 [&_th]:shadow-[inset_0_-1px_0_var(--color-border)]">
               <TableRow>
-                <TableHead>Nama</TableHead>
-                <TableHead>Site</TableHead>
-                <TableHead className="text-right">Device aktif</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Aksi</TableHead>
+                {th("name", "Nama")}
+                {th("site", "Site")}
+                {th("activeDevices", "Device aktif")}
+                {th("status", "Status")}
+                <TableHead className="w-24 text-right">Aksi</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -236,18 +248,21 @@ function LineSection({ lines }: { lines: LineRow[] }) {
                   <TableCell>{SITE_LABEL[l.site]}</TableCell>
                   <TableCell className="text-right tabular-nums">{l.activeDevices}</TableCell>
                   <TableCell><StatusBadge active={l.isActive} /></TableCell>
-                  <TableCell className="space-x-2 text-right whitespace-nowrap">
-                    <Button size="sm" variant="outline" disabled={pending} onClick={() => startEdit(l)}>Ubah</Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={pending}
-                      onClick={() =>
-                        l.isActive ? (clear(), setConfirm(l)) : run(() => setLineActiveAction(l.id, true))
-                      }
-                    >
-                      {l.isActive ? "Nonaktifkan" : "Aktifkan"}
-                    </Button>
+                  <TableCell className="text-right">
+                    <div className="flex justify-end gap-1">
+                      <IconButton label={`Ubah ${l.name}`} disabled={pending} onClick={() => startEdit(l)}>
+                        <Pencil className="h-4 w-4" />
+                      </IconButton>
+                      <IconButton
+                        label={`${l.isActive ? "Nonaktifkan" : "Aktifkan"} ${l.name}`}
+                        disabled={pending}
+                        onClick={() =>
+                          l.isActive ? (clear(), setConfirm(l)) : run(() => setLineActiveAction(l.id, true))
+                        }
+                      >
+                        {l.isActive ? <PowerOff className="h-4 w-4" /> : <Power className="h-4 w-4" />}
+                      </IconButton>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}
@@ -276,6 +291,7 @@ function DeviceSection({ lines, devices }: { lines: LineRow[]; devices: DeviceRo
   const [filter, setFilter] = useState("");
   const [confirm, setConfirm] = useState<DeviceRow | null>(null);
   const [visible, setVisible] = useState(PAGE_SIZE);
+  const [sort, setSort] = useState<DeviceSort>(null);
   const sentinelRef = useRef<HTMLTableRowElement>(null);
   const set = <K extends keyof typeof EMPTY_DEVICE>(k: K, v: (typeof EMPTY_DEVICE)[K]) =>
     setForm((f) => ({ ...f, [k]: v }));
@@ -310,10 +326,24 @@ function DeviceSection({ lines, devices }: { lines: LineRow[]; devices: DeviceRo
   }
 
   const q = filter.trim().toLowerCase();
-  const shown = q
+  const filtered = q
     ? devices.filter((d) => `${d.doorName} ${d.lineName} ${d.deviceCode ?? ""} ${d.ip ?? ""}`.toLowerCase().includes(q))
     : devices;
+  const shown = sortDevices(filtered, sort);
   const rendered = shown.slice(0, visible);
+  const th = (key: DeviceSortKey, label: string) => (
+    <TableHead aria-sort={ariaSortOf(sort, key)}>
+      <SortButton
+        label={label}
+        sortKey={key}
+        sort={sort}
+        onSort={(k) => {
+          setSort((c) => nextSort(c, k));
+          setVisible(PAGE_SIZE);
+        }}
+      />
+    </TableHead>
+  );
   const hasMore = rendered.length < shown.length;
 
   // Infinite scroll: saat penanda di dasar tabel terlihat, tampilkan 40 baris berikutnya.
@@ -351,13 +381,13 @@ function DeviceSection({ lines, devices }: { lines: LineRow[]; devices: DeviceRo
             <TableHeader className="[&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:bg-slate-50 [&_th]:shadow-[inset_0_-1px_0_var(--color-border)]">
               <TableRow>
                 <TableHead className="w-12">No</TableHead>
-                <TableHead>Sumber</TableHead>
-                <TableHead>Nama door</TableHead>
-                <TableHead>Kunci</TableHead>
-                <TableHead>Line</TableHead>
-                <TableHead>IP</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Aksi</TableHead>
+                {th("source", "Sumber")}
+                {th("doorName", "Nama door")}
+                {th("doorKey", "Kunci")}
+                {th("lineName", "Line")}
+                {th("ip", "IP")}
+                {th("status", "Status")}
+                <TableHead className="w-24 text-right">Aksi</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -370,18 +400,21 @@ function DeviceSection({ lines, devices }: { lines: LineRow[]; devices: DeviceRo
                   <TableCell className="text-xs whitespace-nowrap">{d.lineName}</TableCell>
                   <TableCell className="text-xs">{d.ip ?? "-"}</TableCell>
                   <TableCell><StatusBadge active={d.isActive} /></TableCell>
-                  <TableCell className="space-x-2 text-right whitespace-nowrap">
-                    <Button size="sm" variant="outline" disabled={pending} onClick={() => startEdit(d)}>Ubah</Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={pending}
-                      onClick={() =>
-                        d.isActive ? (clear(), setConfirm(d)) : run(() => setDeviceActiveAction(d.id, true))
-                      }
-                    >
-                      {d.isActive ? "Nonaktifkan" : "Aktifkan"}
-                    </Button>
+                  <TableCell className="text-right">
+                    <div className="flex justify-end gap-1">
+                      <IconButton label={`Ubah ${d.doorName}`} disabled={pending} onClick={() => startEdit(d)}>
+                        <Pencil className="h-4 w-4" />
+                      </IconButton>
+                      <IconButton
+                        label={`${d.isActive ? "Nonaktifkan" : "Aktifkan"} ${d.doorName}`}
+                        disabled={pending}
+                        onClick={() =>
+                          d.isActive ? (clear(), setConfirm(d)) : run(() => setDeviceActiveAction(d.id, true))
+                        }
+                      >
+                        {d.isActive ? <PowerOff className="h-4 w-4" /> : <Power className="h-4 w-4" />}
+                      </IconButton>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}
