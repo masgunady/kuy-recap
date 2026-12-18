@@ -51,7 +51,7 @@ function ErrorBox({ message }: { message: string | null }) {
   );
 }
 
-// Teks bebas: boleh membungkus, dipotong 2 baris, isi lengkap lewat tooltip.
+// Nama: boleh membungkus, dipotong 2 baris, isi lengkap lewat tooltip.
 function TextCell({ value }: { value: string | null }) {
   return (
     <TableCell className="whitespace-normal text-xs">
@@ -335,8 +335,7 @@ export function EmployeesManager({ employees }: { employees: EmployeeRow[] }) {
           <colgroup>
             <col className="w-12" />
             <col className="w-36" />
-            <col className="w-[28%]" />
-            <col className="w-[26%]" />
+            <col className="w-[30%]" />
             <col />
             <col className="w-24" />
             <col className="w-24" />
@@ -346,8 +345,7 @@ export function EmployeesManager({ employees }: { employees: EmployeeRow[] }) {
               <TableHead>No</TableHead>
               <TableHead>NIK</TableHead>
               <TableHead>Nama</TableHead>
-              <TableHead>Jabatan</TableHead>
-              <TableHead>Unit kerja</TableHead>
+              <TableHead>Jabatan / Unit kerja</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="text-right">Aksi</TableHead>
             </TableRow>
@@ -365,8 +363,14 @@ export function EmployeesManager({ employees }: { employees: EmployeeRow[] }) {
                   )}
                 </TableCell>
                 <TextCell value={e.nama} />
-                <TextCell value={e.jabatan} />
-                <TextCell value={e.unitKerja} />
+                <TableCell className="whitespace-normal text-xs">
+                  <div className="line-clamp-2 break-words" title={e.jabatan ?? undefined}>
+                    {e.jabatan ?? "-"}
+                  </div>
+                  <div className="truncate text-[11px] text-muted-foreground" title={e.unitKerja ?? undefined}>
+                    {e.unitKerja ?? "-"}
+                  </div>
+                </TableCell>
                 <TableCell>
                   <StatusBadge active={e.isActive} />
                 </TableCell>
@@ -402,7 +406,7 @@ export function EmployeesManager({ employees }: { employees: EmployeeRow[] }) {
             ))}
             {hasMore && (
               <TableRow ref={sentinelRef}>
-                <TableCell colSpan={7} className="py-3 text-center text-xs text-muted-foreground">
+                <TableCell colSpan={6} className="py-3 text-center text-xs text-muted-foreground">
                   Memuat lebih banyak…
                 </TableCell>
               </TableRow>
