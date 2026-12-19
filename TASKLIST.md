@@ -74,7 +74,7 @@ Turunan dari [ANALYZE.md](ANALYZE.md) bagian 10. Diperbarui 2026-12-18.
 ## Keputusan yang masih menunggu
 - [x] Line dan Site perangkat yang dulu `BELUM DITENTUKAN` (sheet sudah diperbarui)
 - [ ] Verifikasi kebenaran Line tiap perangkat di sheet dan nama asli `F010`
-- [ ] Perlakuan `BELUM DITENTUKAN` di Jakarta/Karawang untuk device baru (kategori ketiga atau Karawang sementara)
+- [x] Perlakuan `BELUM DITENTUKAN` di Jakarta/Karawang untuk device baru (diputuskan di Fase 3: kategori ketiga)
 - [ ] Apakah `/fr` dan `/biostar` dihapus
 - [x] Perilaku `READER MOBILE` (diputuskan 2026-12-19: alat absen bergerak, pengganti mesin rusak atau untuk acara; satu nama, satu pemakaian per rekap; Line dipilih per rekap, bawaan Line master)
 - [x] Input tanggal untuk shift malam (Fase 6c: rentang lintas tanggal, mis. 19/12/2026 22:00 sampai 20/12/2026 02:00)
