@@ -5,6 +5,8 @@ import { processCombinedCsv } from "@/app/actions/cross-action";
 import type { RecapStats } from "@/lib/recap";
 import { UnknownDoorsWarning } from "./unknown-doors";
 import { MobileReaderPanel } from "./mobile-reader";
+import { SkippedRowsWarning } from "./skipped-rows";
+import type { SkippedRows } from "@/lib/recap-meta";
 import { SaveToHistory, type ProcessedInput } from "./save-history";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -42,6 +44,7 @@ export default function KonsolidasiPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [canManageDevices, setCanManageDevices] = useState(false);
   const [lineNames, setLineNames] = useState<string[]>([]);
+  const [skippedRows, setSkippedRows] = useState<SkippedRows>({ fr: 0, biostar: 0 });
 
   const [fileFr, setFileFr] = useState<File | null>(null);
   const [fileBiostar, setFileBiostar] = useState<File | null>(null);
@@ -88,6 +91,7 @@ export default function KonsolidasiPage() {
           setStats(result.stats);
           setCanManageDevices(result.canManageDevices);
           setLineNames(result.lineNames);
+          setSkippedRows(result.skippedRows);
           setMobileLine(mobile);
           setActiveRangeLabel(rangeLabel);
           setProcessed({
@@ -296,6 +300,8 @@ export default function KonsolidasiPage() {
               <SaveToHistory processed={processed} />
             </div>
           )}
+
+          <SkippedRowsWarning skipped={skippedRows} />
 
           <UnknownDoorsWarning
             doors={stats.unknownDoors}

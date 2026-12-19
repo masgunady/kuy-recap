@@ -4,13 +4,13 @@ import { requireAccess, denialMessage } from "@/lib/auth/guard";
 import { can } from "@/lib/auth/authorize";
 import { runRecapFull } from "@/lib/recap-run";
 import { parseRecapOptions } from "@/lib/recap-options";
-import { extractDataDates, type DataDates } from "@/lib/recap-meta";
+import { countSkippedRows, extractDataDates, type DataDates, type SkippedRows } from "@/lib/recap-meta";
 import { CsvFormatError, type RecapStats } from "@/lib/recap";
 
 export type { MultiLinePerson } from "@/lib/recap";
 
 export type RecapResult =
-  | { success: true; stats: RecapStats; lineNames: string[]; canManageDevices: boolean; dataDates: DataDates | null }
+  | { success: true; stats: RecapStats; lineNames: string[]; canManageDevices: boolean; dataDates: DataDates | null; skippedRows: SkippedRows }
   | { success: false; error: string };
 
 export async function processCombinedCsv(
@@ -44,6 +44,7 @@ export async function processCombinedCsv(
       lineNames,
       canManageDevices: can(access.role, "manage_devices"),
       dataDates: extractDataDates(frCsv, biostarCsv),
+      skippedRows: countSkippedRows(frCsv, biostarCsv),
     };
   } catch (error) {
     if (error instanceof CsvFormatError) {

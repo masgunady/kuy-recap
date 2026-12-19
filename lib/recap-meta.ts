@@ -23,3 +23,19 @@ export function extractDataDates(frCsv: string, biostarCsv: string): DataDates |
   const fmt = (k: string) => `${k.slice(0, 4)}-${k.slice(4, 6)}-${k.slice(6, 8)}`;
   return { from: fmt(min), to: fmt(max) };
 }
+
+export type SkippedRows = { fr: number; biostar: number };
+
+// Baris CSV yang strukturnya rusak sehingga computeRecap melewatinya tanpa pesan (mis. editor CSV membungkus
+// seluruh baris berkoma dengan kutip, jadi hanya satu kolom). Hanya menghitung, tidak mengubah hasil rekap.
+// FR: baris tanpa kolom Side, Door, atau Event timestamp. Biostar: baris dengan kurang dari 5 kolom.
+// Dihitung dari seluruh berkas, tanpa memandang rentang jam.
+export function countSkippedRows(frCsv: string, biostarCsv: string): SkippedRows {
+  const fr = Papa.parse<Record<string, string>>(frCsv, { header: true, skipEmptyLines: true });
+  const frBad = fr.data.filter(
+    (r) => r["Side"] === undefined || r["Door"] === undefined || r["Event timestamp"] === undefined,
+  ).length;
+  const bio = Papa.parse<string[]>(biostarCsv, { header: false, skipEmptyLines: true });
+  const bioBad = bio.data.filter((r) => r.length < 5).length;
+  return { fr: frBad, biostar: bioBad };
+}

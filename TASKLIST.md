@@ -65,6 +65,7 @@ Turunan dari [ANALYZE.md](ANALYZE.md) bagian 10. Diperbarui 2026-12-18.
 - [x] Line perangkat bergerak dipilih per rekap (panel "Hitung ulang"), tidak mengubah master; tersimpan di audit history
 - [x] Form shift malam hanya jam (tanpa input tanggal; jam mulai > jam akhir = lewat tengah malam)
 - [x] Popup "Terdeteksi Absensi dengan READER MOBILE" dengan tombol "Tentukan Lokasi" (pilih Line)
+- [x] Peringatan baris CSV tidak terbaca: baris FR yang kolom wajibnya (NIK, Door, Side) kosong kini hilang tanpa pesan (ditemukan 2026-12-19: editor CSV membungkus baris berkoma dengan kutip, 17 orang hilang); tampilkan jumlah baris terlewat, tanpa mengubah hitungan `computeRecap`
 
 ## Fase 7: Penutupan
 - [ ] Jalankan hasil Sheets dan DB berdampingan sampai sama
