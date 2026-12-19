@@ -68,7 +68,7 @@ Turunan dari [ANALYZE.md](ANALYZE.md) bagian 10. Diperbarui 2026-12-18.
 - [x] Peringatan baris CSV tidak terbaca: baris FR yang kolom wajibnya (NIK, Door, Side) kosong kini hilang tanpa pesan (ditemukan 2026-12-19: editor CSV membungkus baris berkoma dengan kutip, 17 orang hilang); tampilkan jumlah baris terlewat, tanpa mengubah hitungan `computeRecap`
 
 ## Fase 7: Penutupan
-- [ ] Jalankan hasil Sheets dan DB berdampingan sampai sama
+- [x] Jalankan hasil Sheets dan DB berdampingan sampai sama (2026-12-19: snapshot, Sheets live, dan DB identik di kedua rentang jam; master DB punya 2 NP pengamanan lebih banyak dari Sheets, tidak memengaruhi sample)
 - [ ] Hapus `googleapis` dan rotasi atau cabut kredensial service account
 - [ ] Hapus halaman `/fr` dan `/biostar` (jika disetujui)
 
