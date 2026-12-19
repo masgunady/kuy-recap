@@ -17,7 +17,7 @@ Aplikasi merekap kehadiran pegawai (hanya **masuk**) dari dua mesin absensi, lal
 | **Line** | Area operasional (LINI A, LINI B, MAKO, dan seterusnya) tempat perangkat berada |
 | **Device / Door** | Satu perangkat absen. Nama door di CSV menjadi kunci pemetaan ke Line |
 
-**Ruang lingkup:** hanya halaman `/` (Cross System). Halaman `/fr` dan `/biostar` adalah sisa kesalahpahaman logika bisnis. Penyempurnaannya ada di `/`. Keduanya keluar dari scope migrasi (lihat pertanyaan terbuka soal penghapusan).
+**Ruang lingkup:** hanya halaman `/` (Cross System). Halaman `/fr` dan `/biostar` adalah sisa kesalahpahaman logika bisnis. Penyempurnaannya ada di `/`. Keduanya sudah dihapus di Fase 7 (2026-12-19).
 
 Proses bisnis di `/` sudah **final dan berjalan**. Migrasi tidak boleh mengubah angka hasilnya, kecuali koreksi yang dijelaskan di bagian 3 (Line final), 4.4, 4.5, 5 dan 7.
 
@@ -25,13 +25,15 @@ Proses bisnis di `/` sudah **final dan berjalan**. Migrasi tidak boleh mengubah 
 
 ## 2. Alur aplikasi saat ini
 
-Stack: Next.js 16 (App Router), React 19, Tailwind/shadcn, `papaparse`, `googleapis`. Tidak ada database. Sumber data: CSV yang di-upload user, dan Google Sheets (service account, read-only).
+Stack saat ini (setelah Fase 7): Next.js 16 (App Router), React 19, Tailwind/shadcn, `papaparse`, Postgres (Supabase) dengan Drizzle, NextAuth. `googleapis` sudah dihapus; master data (device, Line, karyawan pengamanan) dari database, input rekap dari CSV yang di-upload user.
+
+Bagian 2 sampai 5 di bawah menggambarkan aplikasi lama (sebelum migrasi) dan dipertahankan sebagai catatan sejarah: waktu itu tidak ada database dan sumber data adalah CSV plus Google Sheets (service account, read-only).
 
 Alur di halaman `/` ([page.tsx](app/(dashboard)/page.tsx)):
 
 1. User upload **CSV FR** dan **CSV Biostar**, lalu mengatur rentang jam (default 00:00–23:59).
 2. Klik **Proses Rekap Waktu**. File dikirim lewat `FormData` ke server action `processCombinedCsv` ([cross-action.ts](app/actions/cross-action.ts)).
-3. Server membaca Google Sheets ([google-sheets.ts](lib/google-sheets.ts)):
+3. (Aplikasi lama) Server membaca Google Sheets (`lib/google-sheets.ts`, sudah dihapus di Fase 7; kini master dari DB lewat [recap-run.ts](lib/recap-run.ts)):
    - sheet `BIOSTAR`, kolom A: daftar NP personel pengamanan (header `NP` dibuang)
    - sheet `PERANGKAT`, kolom A:B: pemetaan door ke Line
 4. Parse CSV FR (dengan header), parse CSV Biostar (tanpa header, berdasarkan indeks kolom).
@@ -257,7 +259,7 @@ Alasan snapshot: history harus tetap sama walau device dipindah Line atau karyaw
 
 - Skrip migrasi sekali jalan. Sumber karyawan: `Daftar Div Pam K3L - REV (1).xlsx` sheet `BIOSTAR`. Sumber device: `perangkat-gabungan.xlsx` setelah Line-nya dilengkapi. Laporkan duplikat, baris kosong, dan NIK berformat tak dikenal.
 - Sediakan **impor CSV/xlsx massal** di halaman karyawan dan device.
-- Masa transisi: jalankan hasil Sheets dan DB berdampingan pada CSV yang sama (baseline bagian 6). Setelah sama, matikan Google Sheets, hapus dependency `googleapis`, dan rotasi atau cabut kredensial service account.
+- Masa transisi: jalankan hasil Sheets dan DB berdampingan pada CSV yang sama (baseline bagian 6). Setelah sama, matikan Google Sheets, hapus dependency `googleapis`, dan rotasi atau cabut kredensial service account. (Selesai di Fase 7: perbandingan identik 2026-12-19, `googleapis` dihapus; rotasi kredensial dikerjakan user, lihat TASKLIST.)
 
 ### 8.7 Aturan rekap yang masih perlu diputuskan
 
@@ -322,7 +324,7 @@ Fase 3 dan 4 sengaja didahulukan sebelum forgot password karena langsung menyele
 
 ## 11. Pertanyaan terbuka
 
-1. Apakah halaman `/fr` dan `/biostar` dihapus?
+1. ~~Apakah halaman `/fr` dan `/biostar` dihapus?~~ Diputuskan 2026-12-19: dihapus (Fase 7).
 2. Apakah spasi ganda pada tiga nama pintu (`[10] UTAS UTARA LT.1 UJUNG  B`, `[09] UTAS UTARA LT.1 UJUNG  A`, `[05] UTAS SELATAN LT.1  A`) memang berubah jadi spasi tunggal di Google Sheets?
 3. ~~Line dan Site untuk perangkat yang masih `BELUM DITENTUKAN`~~ Sudah diperbarui di sheet (2026-12-18), semua pintu di CSV sample terpetakan. Yang belum diverifikasi: kebenaran Line tiap perangkat di sheet dan nama asli `F010`.
 4. Bagaimana `READER MOBILE` bekerja (apakah menghasilkan baris `masuk`)?

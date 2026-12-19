@@ -20,7 +20,6 @@
     "dotenv": "^18.0.10",
     "drizzle-orm": "^0.45.4",
     "exceljs": "^4.4.0",
-    "googleapis": "^171.4.0",
     "lucide-react": "^0.575.0",
     "next": "16.5.2",
     "next-auth": "5.0.0-beta.32",

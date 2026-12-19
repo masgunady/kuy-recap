@@ -69,7 +69,23 @@ Turunan dari [ANALYZE.md](ANALYZE.md) bagian 10. Diperbarui 2026-12-18.
 
 ## Fase 7: Penutupan
 - [x] Jalankan hasil Sheets dan DB berdampingan sampai sama (2026-12-19: snapshot, Sheets live, dan DB identik di kedua rentang jam; master DB punya 2 NP pengamanan lebih banyak dari Sheets, tidak memengaruhi sample)
-- [ ] Hapus `googleapis` dan rotasi atau cabut kredensial service account
+- [x] Hapus `googleapis` dari kode dan dependensi (`lib/google-sheets.ts`, `scripts/migrate-from-sheets.ts`, package.json, pnpm-lock.yaml); tidak ada jalur aplikasi yang membaca Sheets lagi
+- [ ] Rotasi atau cabut kredensial service account (dikerjakan user sendiri, lihat checklist di bawah)
+
+### Checklist kredensial Google (dikerjakan user, urut)
+
+Dikerjakan **setelah** Preview Vercel dari branch `fase-7-penutupan` terbukti benar (rekap di `/` jalan tanpa env GOOGLE_*), supaya ada jalan mundur kalau ada yang terlewat.
+
+1. Vercel, project kuy-recap, Settings, Environment Variables: buka Preview untuk branch `fase-7-penutupan`, hapus `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY`, `GOOGLE_SHEET_ID` di scope Preview dan Development. Redeploy Preview, jalankan rekap sample 16/12/2026 dan cocokkan dengan ANALYZE.md bagian 6.
+2. Setelah Preview benar dan Anda memerintahkan merge ke `main`: tunggu deploy Production selesai, lalu hapus ketiga env yang sama di scope Production. Redeploy Production sekali lagi dan cek `/` berjalan.
+3. Google Cloud Console, IAM & Admin, Service Accounts: cari service account yang emailnya sama dengan nilai `GOOGLE_SERVICE_ACCOUNT_EMAIL`. Pastikan tidak dipakai layanan lain (tab "Key" dan log pemakaian).
+4. Di service account itu, tab Keys: hapus semua key (terutama key yang private key-nya ada di `GOOGLE_PRIVATE_KEY`). Ini mencabut akses kredensial yang pernah tersimpan di Vercel dan `.env.local`.
+5. Disable service account, atau hapus kalau yakin tidak dipakai lagi (hapus bisa dibatalkan 30 hari).
+6. Google Sheets (sheet master lama): buka Share, cabut akses email service account tersebut. Sheet boleh disimpan sebagai arsip, jangan dihapus dulu.
+7. Google Cloud, APIs & Services: matikan Google Sheets API di project itu bila tidak dipakai.
+8. Hapus tiga baris `GOOGLE_*` dari `.env.local` Anda dan dari salinan env lain di mesin/CI (tanpa mencetak isinya). Tidak ada `.env.example` di repo, jadi tidak ada yang perlu diubah di sana.
+9. Jika private key pernah tertempel di chat, tiket, atau log, anggap bocor: langkah 4 sudah cukup mencabutnya.
+10. Setelah semua selesai, centang item "Rotasi atau cabut kredensial service account" di atas.
 - [x] Hapus halaman `/fr` dan `/biostar` (disetujui 2026-12-19)
 
 ## Keputusan yang masih menunggu
