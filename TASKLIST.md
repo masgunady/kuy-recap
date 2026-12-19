@@ -58,6 +58,12 @@ Turunan dari [ANALYZE.md](ANALYZE.md) bagian 10. Diperbarui 2026-12-18.
 - [x] Audit buat akun, ubah role, aktif/nonaktif, kirim undangan/reset (tanpa data sensitif)
 - [x] Efek ke sesi: role dan status dibaca ulang dari DB tiap request, tanpa pencabutan sesi untuk perubahan role
 
+## Fase 6c: Shift malam dan perangkat bergerak
+- [x] Filter rentang tanggal opsional untuk shift malam lintas tanggal (19/12 22:00 s/d 20/12 02:00); tanpa tanggal perilaku lama
+- [x] Tanggal data history mengikuti rentang filter; duplikat memperhitungkan tanggal
+- [x] Kolom `devices.is_mobile` (migrasi 0007, Reader Mobile yang ada ditandai), centang di form device
+- [x] Line perangkat bergerak dipilih per rekap (panel "Hitung ulang"), tidak mengubah master; tersimpan di audit history
+
 ## Fase 7: Penutupan
 - [ ] Jalankan hasil Sheets dan DB berdampingan sampai sama
 - [ ] Hapus `googleapis` dan rotasi atau cabut kredensial service account
@@ -68,8 +74,8 @@ Turunan dari [ANALYZE.md](ANALYZE.md) bagian 10. Diperbarui 2026-12-18.
 - [ ] Verifikasi kebenaran Line tiap perangkat di sheet dan nama asli `F010`
 - [ ] Perlakuan `BELUM DITENTUKAN` di Jakarta/Karawang untuk device baru (kategori ketiga atau Karawang sementara)
 - [ ] Apakah `/fr` dan `/biostar` dihapus
-- [ ] Perilaku `READER MOBILE`
-- [ ] Input tanggal untuk shift malam (arah diputuskan 2026-12-19: rentang lintas tanggal, mis. 19/12/2026 22:00 sampai 20/12/2026 02:00; belum dibangun, menunggu persetujuan desain)
+- [x] Perilaku `READER MOBILE` (diputuskan 2026-12-19: alat absen bergerak, pengganti mesin rusak atau untuk acara; satu nama, satu pemakaian per rekap; Line dipilih per rekap, bawaan Line master)
+- [x] Input tanggal untuk shift malam (Fase 6c: rentang lintas tanggal, mis. 19/12/2026 22:00 sampai 20/12/2026 02:00)
 - [x] Perlukah tap pulang dipertimbangkan untuk mitigasi bencana (diputuskan 2026-12-19: tidak perlu, rekap tetap hanya tap masuk)
 - [x] Penyimpanan CSV mentah dan masa retensi history (diputuskan 2026-12-19: CSV mentah tidak disimpan, hanya agregat dan hash file; retensi tetap hapus manual oleh admin; tinjau ulang bila ada kebutuhan audit)
 - [x] Daftar user, role, dan siapa yang membuat akun (Fase 6b: akun hanya dibuat admin)

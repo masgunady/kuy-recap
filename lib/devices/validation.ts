@@ -46,6 +46,7 @@ export const deviceInputSchema = z.object({
         .nullable(),
     ),
   lineId: z.string().uuid("Line wajib dipilih."),
+  isMobile: z.boolean().default(false),
 });
 
 export type LineInput = z.infer<typeof lineInputSchema>;

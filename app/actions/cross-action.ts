@@ -2,14 +2,15 @@
 
 import { requireAccess, denialMessage } from "@/lib/auth/guard";
 import { can } from "@/lib/auth/authorize";
-import { runRecap } from "@/lib/recap-run";
+import { runRecapFull } from "@/lib/recap-run";
+import { parseRecapOptions } from "@/lib/recap-options";
 import { extractDataDates, type DataDates } from "@/lib/recap-meta";
 import { CsvFormatError, type RecapStats } from "@/lib/recap";
 
 export type { MultiLinePerson } from "@/lib/recap";
 
 export type RecapResult =
-  | { success: true; stats: RecapStats; canManageDevices: boolean; dataDates: DataDates | null }
+  | { success: true; stats: RecapStats; lineNames: string[]; canManageDevices: boolean; dataDates: DataDates | null }
   | { success: false; error: string };
 
 export async function processCombinedCsv(
@@ -20,20 +21,27 @@ export async function processCombinedCsv(
 
   const fileFr = formData.get("fileFr") as File | null;
   const fileBiostar = formData.get("fileBiostar") as File | null;
-  const startTime = (formData.get("startTime") as string) || "00:00";
-  const endTime = (formData.get("endTime") as string) || "23:59";
-
   if (!fileFr || !fileBiostar)
     return { success: false, error: "Harap upload kedua file" };
+
+  const opts = parseRecapOptions({
+    startTime: formData.get("startTime"),
+    endTime: formData.get("endTime"),
+    startDate: formData.get("startDate"),
+    endDate: formData.get("endDate"),
+    mobileLine: formData.get("mobileLine"),
+  });
+  if (!opts.ok) return { success: false, error: opts.error };
 
   try {
     // NIK pengamanan (hanya karyawan aktif), device, dan Line semuanya dari database.
     const frCsv = await fileFr.text();
     const biostarCsv = await fileBiostar.text();
-    const stats = await runRecap({ frCsv, biostarCsv, startTime, endTime });
+    const { stats, lineNames } = await runRecapFull({ frCsv, biostarCsv, ...opts.data });
     return {
       success: true,
       stats,
+      lineNames,
       canManageDevices: can(access.role, "manage_devices"),
       dataDates: extractDataDates(frCsv, biostarCsv),
     };

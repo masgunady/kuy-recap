@@ -27,6 +27,23 @@ export function checkTimeRange(
   return currentHHMM >= startTime || currentHHMM <= endTime;
 }
 
+// Rentang lintas tanggal (shift malam): mis. 2026-12-19 22:00 sampai 2026-12-20 02:00. Dibandingkan sebagai
+// timestamp lengkap sampai menit (detik diabaikan, batas akhir inklusif). Timestamp yang tak terbaca
+// diperlakukan seperti checkTimeRange (lolos). Tanggal berformat YYYY-MM-DD.
+export function checkDateTimeRange(
+  timestamp: string,
+  startDate: string,
+  startTime: string,
+  endDate: string,
+  endTime: string,
+): boolean {
+  const key = toSortKey(timestamp ?? "");
+  if (!key) return true;
+  const digits = (d: string, t: string) => `${d.replace(/-/g, "")}${t.replace(":", "")}`;
+  const minute = key.slice(0, 12); // YYYYMMDDHHMM
+  return minute >= digits(startDate, startTime) && minute <= digits(endDate, endTime);
+}
+
 export type Tap = {
   time: string;
   sortKey: string;
@@ -55,6 +72,8 @@ export type UnknownDoor = {
   people: number;
 };
 
+export type MobileUsage = { source: "FR" | "BIOSTAR"; doorName: string; taps: number; people: number };
+
 export type RecapStats = {
   totalHadir: number;
   hadirJakarta: number;
@@ -66,6 +85,8 @@ export type RecapStats = {
   securityKarawang: number;
   securityBelumDitentukan: number;
   unknownDoors: UnknownDoor[];
+  // Perangkat bergerak (mis. Reader Mobile) yang punya tap masuk dalam rentang. Kosong bila tidak ada.
+  mobileUsage: MobileUsage[];
   lineStats: { lineName: string; total: number }[];
   multiLine: MultiLinePerson[];
 };
@@ -111,6 +132,14 @@ export type RecapInput = {
   doorToLine: Readonly<Record<string, string>>;
   // nama Line -> Site. Line yang tidak ada di sini memakai aturan lama (nama mengandung JAKARTA).
   lineSites?: Readonly<Record<string, Site>>;
+  // Opsional. Bila startDate dan endDate (YYYY-MM-DD) keduanya diisi, filter memakai timestamp lengkap
+  // (shift malam lintas tanggal). Bila kosong: perilaku lama (hanya jam, tanggal tidak difilter).
+  startDate?: string;
+  endDate?: string;
+  // Opsional. Kunci perangkat bergerak (doorKey dan `${source}:${kunci device}`), dan Line tempat tap-nya
+  // dihitung dalam rekap ini. Tanpa mobileLine, perangkat bergerak memakai Line di master (perilaku lama).
+  mobileKeys?: ReadonlySet<string>;
+  mobileLine?: string;
 };
 
 // Site sebuah Line. "Belum Terklasifikasi" (door tak dikenal) selalu BELUM_DITENTUKAN.
@@ -129,6 +158,12 @@ const BIOSTAR_VALID_STATUSES = ["Verify Success", "Verify Success(Card Only)"];
 // Fungsi murni: tanpa I/O. Melempar CsvFormatError jika format CSV tidak dikenali.
 export function computeRecap(input: RecapInput): RecapStats {
   const { startTime, endTime, securityNiks, doorToLine } = input;
+  const ranged = !!input.startDate && !!input.endDate;
+  const inRange = (ts: string) =>
+    ranged
+      ? checkDateTimeRange(ts, input.startDate!, startTime, input.endDate!, endTime)
+      : checkTimeRange(ts, startTime, endTime);
+  const mobile = new Map<string, MobileUsage & { niks: Set<string> }>();
 
   // Setiap orang hanya dihitung di SATU Line: Line dari tap masuk terakhirnya.
   const people = new Map<string, PersonRecord>();
@@ -143,8 +178,23 @@ export function computeRecap(input: RecapInput): RecapStats {
   ) {
     if (!doorName || !nik) return;
     const dbSource = source === "FR" ? "FR" : "BIOSTAR";
+    const isMobile =
+      !!input.mobileKeys &&
+      (input.mobileKeys.has(doorKey(doorName)) || input.mobileKeys.has(deviceMapKey(dbSource, doorName)));
+    if (isMobile) {
+      const k = deviceMapKey(dbSource, doorName);
+      let m = mobile.get(k);
+      if (!m) {
+        m = { source: dbSource, doorName, taps: 0, people: 0, niks: new Set() };
+        mobile.set(k, m);
+      }
+      m.taps++;
+      m.niks.add(nik);
+    }
     const known =
-      doorToLine[doorKey(doorName)] || doorToLine[deviceMapKey(dbSource, doorName)];
+      (isMobile && input.mobileLine) ||
+      doorToLine[doorKey(doorName)] ||
+      doorToLine[deviceMapKey(dbSource, doorName)];
     const lineName = known || UNCLASSIFIED_LINE;
     if (!known) {
       const k = deviceMapKey(dbSource, doorName);
@@ -187,7 +237,7 @@ export function computeRecap(input: RecapInput): RecapStats {
   }
   for (const row of parsedFr.data) {
     if (row.Side === "Reader - In" && row["NIK (Cardholder)"]) {
-      if (checkTimeRange(row["Event timestamp"], startTime, endTime)) {
+      if (inRange(row["Event timestamp"])) {
         addTap(
           row["Door"]?.trim(),
           normalizeNik(row["NIK (Cardholder)"]),
@@ -217,7 +267,7 @@ export function computeRecap(input: RecapInput): RecapStats {
       row[3]?.trim().toLowerCase() === "masuk" &&
       row[4]?.trim()
     ) {
-      if (checkTimeRange(row[0], startTime, endTime)) {
+      if (inRange(row[0])) {
         addTap(
           row[1]?.trim(),
           normalizeNik(row[4]?.trim()),
@@ -232,6 +282,9 @@ export function computeRecap(input: RecapInput): RecapStats {
   const stats = aggregate(people, securityNiks, input.lineSites);
   stats.unknownDoors = [...unknown.values()]
     .map(({ niks, ...u }) => ({ ...u, people: niks.size }))
+    .sort((a, b) => b.taps - a.taps || a.doorName.localeCompare(b.doorName));
+  stats.mobileUsage = [...mobile.values()]
+    .map(({ niks, ...m }) => ({ ...m, people: niks.size }))
     .sort((a, b) => b.taps - a.taps || a.doorName.localeCompare(b.doorName));
   return stats;
 }
@@ -297,6 +350,7 @@ export function aggregate(
     securityKarawang: totalSecurity - securityJakarta - securityBelum,
     securityBelumDitentukan: securityBelum,
     unknownDoors: [],
+    mobileUsage: [],
     lineStats: Object.keys(lineCount)
       .map((lineName) => ({ lineName, total: lineCount[lineName] }))
       .sort((a, b) => a.lineName.localeCompare(b.lineName)),

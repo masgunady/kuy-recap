@@ -78,12 +78,16 @@ export type DuplicateInfo = {
   sameRange: boolean;
 };
 
+// Rentang tanggal data, hanya diisi bila rekap memakai filter tanggal (shift malam lintas tanggal).
+export type DateRange = { from: string; to: string };
+
 // Rekap dengan hash CSV yang sama. Yang berentang jam sama persis didahulukan, lalu yang terbaru.
 export async function findDuplicate(
   exec: Exec,
   fileHash: string,
   startTime: string,
   endTime: string,
+  dates?: DateRange,
 ): Promise<DuplicateInfo | null> {
   const rows = await exec
     .select({
@@ -92,21 +96,28 @@ export async function findDuplicate(
       creatorName: users.name,
       startTime: recaps.startTime,
       endTime: recaps.endTime,
+      dataDateFrom: recaps.dataDateFrom,
+      dataDateTo: recaps.dataDateTo,
     })
     .from(recaps)
     .leftJoin(users, eq(recaps.createdBy, users.id))
     .where(eq(recaps.fileHash, fileHash))
     .orderBy(desc(recaps.createdAt));
   if (rows.length === 0) return null;
+  // Dengan filter tanggal, CSV yang sama dengan jam sama tetapi tanggal berbeda adalah rekap yang berbeda.
+  const same_ = (r: (typeof rows)[number]) =>
+    r.startTime === startTime &&
+    r.endTime === endTime &&
+    (!dates || (r.dataDateFrom === dates.from && r.dataDateTo === dates.to));
   const toInfo = (r: (typeof rows)[number]): DuplicateInfo => ({
     id: r.id,
     createdAt: r.createdAt.toISOString(),
     creatorName: r.creatorName,
     startTime: r.startTime,
     endTime: r.endTime,
-    sameRange: r.startTime === startTime && r.endTime === endTime,
+    sameRange: same_(r),
   });
-  const same = rows.find((r) => r.startTime === startTime && r.endTime === endTime);
+  const same = rows.find(same_);
   return toInfo(same ?? rows[0]);
 }
 

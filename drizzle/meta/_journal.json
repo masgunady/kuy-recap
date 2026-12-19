@@ -50,6 +50,13 @@
       "when": 1797638035801,
       "tag": "0006_petite_layla_miller",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797640265821,
+      "tag": "0007_gray_iron_patriot",
+      "breakpoints": true
     }
   ]
 }

@@ -25,6 +25,7 @@ async function inTx<T>(fn: (tx: import("@/lib/history/queries").Exec) => Promise
 const stats = (over: Partial<RecapStats> = {}): RecapStats => ({
   totalHadir: 15, hadirJakarta: 5, hadirKarawang: 9, hadirBelumDitentukan: 1,
   totalSecurity: 4, securityJakarta: 1, securityKarawang: 3, securityBelumDitentukan: 0,
+  mobileUsage: [],
   unknownDoors: [
     { source: "FR", doorName: "F999", taps: 4, people: 3 },
     { source: "BIOSTAR", doorName: "LOBI BARU", taps: 2, people: 1 },
@@ -125,6 +126,28 @@ describe.skipIf(!hasDb)("history di DB", () => {
     expect(r.exactWide).toMatchObject({ id: r.wide, sameRange: true });
     expect(r.other).toMatchObject({ sameRange: false });
     expect(r.none).toBeNull();
+  });
+
+  it("duplikat dengan filter tanggal: jam sama tetapi tanggal berbeda bukan rentang yang sama", async () => {
+    const q = await import("@/lib/history/queries");
+    const r = await inTx(async (tx) => {
+      const userId = await newUser(tx, "Pembuat Uji");
+      const night = await q.insertRecap(tx, {
+        userId,
+        input: input({ startTime: "22:00", endTime: "02:00", dataDateFrom: "2026-12-19", dataDateTo: "2026-12-20" }),
+        fileHash: "f".repeat(64),
+        stats: stats(),
+      });
+      return {
+        night,
+        same: await q.findDuplicate(tx, "f".repeat(64), "22:00", "02:00", { from: "2026-12-19", to: "2026-12-20" }),
+        otherDay: await q.findDuplicate(tx, "f".repeat(64), "22:00", "02:00", { from: "2026-12-20", to: "2026-12-21" }),
+        noDates: await q.findDuplicate(tx, "f".repeat(64), "22:00", "02:00"),
+      };
+    });
+    expect(r.same).toMatchObject({ id: r.night, sameRange: true });
+    expect(r.otherDay).toMatchObject({ id: r.night, sameRange: false });
+    expect(r.noDates).toMatchObject({ sameRange: true });
   });
 
   it("hapus: tabel anak ikut terhapus, rekap lain utuh, audit log bertahan", async () => {

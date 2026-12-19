@@ -7,6 +7,7 @@ import { CsvFormatError } from "@/lib/recap";
 import { runRecap } from "@/lib/recap-run";
 import { hashCsvPair } from "@/lib/history/hash";
 import { isUuid, parseSaveInput } from "@/lib/history/validation";
+import { parseRecapOptions } from "@/lib/recap-options";
 import {
   deleteRecapRow,
   findDuplicate,
@@ -47,7 +48,18 @@ export async function saveRecapAction(formData: FormData): Promise<SaveResult> {
     force: formData.get("force") === "true",
   });
   if (!parsed.ok) return parsed;
-  const input = parsed.data;
+  const opts = parseRecapOptions({
+    startTime: formData.get("startTime"),
+    endTime: formData.get("endTime"),
+    startDate: formData.get("startDate"),
+    endDate: formData.get("endDate"),
+    mobileLine: formData.get("mobileLine"),
+  });
+  if (!opts.ok) return opts;
+  const ro = opts.data;
+  // Dengan filter tanggal, tanggal data = rentang filter (tidak bisa berbeda dari yang dihitung).
+  const input = ro.startDate && ro.endDate ? { ...parsed.data, dataDateFrom: ro.startDate, dataDateTo: ro.endDate } : parsed.data;
+  const dates = ro.startDate && ro.endDate ? { from: ro.startDate, to: ro.endDate } : undefined;
 
   try {
     const frCsv = await fileFr.text();
@@ -55,19 +67,19 @@ export async function saveRecapAction(formData: FormData): Promise<SaveResult> {
     const fileHash = hashCsvPair(frCsv, biostarCsv);
 
     if (!input.force) {
-      const dup = await findDuplicate(db, fileHash, input.startTime, input.endTime);
+      const dup = await findDuplicate(db, fileHash, input.startTime, input.endTime, dates);
       if (dup) {
         return {
           ok: false,
           duplicate: dup,
           error: dup.sameRange
-            ? "CSV yang sama dengan rentang jam yang sama sudah pernah disimpan."
-            : "CSV yang sama sudah pernah disimpan dengan rentang jam berbeda.",
+            ? "CSV yang sama dengan rentang yang sama sudah pernah disimpan."
+            : "CSV yang sama sudah pernah disimpan dengan rentang berbeda.",
         };
       }
     }
 
-    const stats = await runRecap({ frCsv, biostarCsv, startTime: input.startTime, endTime: input.endTime });
+    const stats = await runRecap({ frCsv, biostarCsv, ...ro });
     const id = await db.transaction(async (tx) => {
       const recapId = await insertRecap(tx as never, { userId: access.userId, input, fileHash, stats });
       await writeAudit(tx as never, {
@@ -79,6 +91,7 @@ export async function saveRecapAction(formData: FormData): Promise<SaveResult> {
           dataDateTo: input.dataDateTo,
           startTime: input.startTime,
           endTime: input.endTime,
+          ...(ro.mobileLine ? { mobileLine: ro.mobileLine } : {}),
         },
       });
       return recapId;

@@ -11,7 +11,16 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 // Berkas dan rentang jam yang dipakai saat rekap diproses (bukan isi input saat ini, yang bisa sudah berubah).
-export type ProcessedInput = { fileFr: File; fileBiostar: File; startTime: string; endTime: string; dataDates: DataDates | null };
+export type ProcessedInput = {
+  fileFr: File;
+  fileBiostar: File;
+  startTime: string;
+  endTime: string;
+  startDate: string; // kosong = tanpa filter tanggal
+  endDate: string;
+  mobileLine: string; // kosong = bawaan master
+  dataDates: DataDates | null;
+};
 
 const dt = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" });
 
@@ -25,9 +34,12 @@ export function SaveToHistory({ processed }: { processed: ProcessedInput }) {
   const [result, setResult] = useState<SaveResult | null>(null);
   const [savedId, setSavedId] = useState<string | null>(null);
 
+  const ranged = !!processed.startDate && !!processed.endDate;
+
   function openDialog() {
-    setFrom(processed.dataDates?.from ?? "");
-    setTo(processed.dataDates?.to ?? "");
+    // Dengan filter tanggal, tanggal data = rentang filter (dikunci); selain itu dari isi CSV.
+    setFrom(ranged ? processed.startDate : (processed.dataDates?.from ?? ""));
+    setTo(ranged ? processed.endDate : (processed.dataDates?.to ?? ""));
     setNote("");
     setResult(null);
     setSavedId(null);
@@ -40,6 +52,9 @@ export function SaveToHistory({ processed }: { processed: ProcessedInput }) {
     fd.append("fileBiostar", processed.fileBiostar);
     fd.append("startTime", processed.startTime);
     fd.append("endTime", processed.endTime);
+    fd.append("startDate", processed.startDate);
+    fd.append("endDate", processed.endDate);
+    fd.append("mobileLine", processed.mobileLine);
     fd.append("dataDateFrom", from);
     fd.append("dataDateTo", to);
     fd.append("note", note);
@@ -97,19 +112,23 @@ export function SaveToHistory({ processed }: { processed: ProcessedInput }) {
               className="space-y-4"
             >
               <p className="text-sm">
-                Rentang jam: <span className="font-semibold">{processed.startTime} s/d {processed.endTime}</span>
+                Rentang: <span className="font-semibold">
+                  {ranged ? `${processed.startDate.split("-").reverse().join("/")} ${processed.startTime} s/d ${processed.endDate.split("-").reverse().join("/")} ${processed.endTime}` : `${processed.startTime} s/d ${processed.endTime}`}
+                </span>
+                {processed.mobileLine && <> · Perangkat bergerak dihitung di <span className="font-semibold">{processed.mobileLine}</span></>}
               </p>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <Label htmlFor="sh-from" className="mb-1 block text-xs">Tanggal data (dari)</Label>
-                  <Input id="sh-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} required />
+                  <Input id="sh-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} readOnly={ranged} required />
                 </div>
                 <div>
                   <Label htmlFor="sh-to" className="mb-1 block text-xs">Sampai</Label>
-                  <Input id="sh-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} required />
+                  <Input id="sh-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} readOnly={ranged} required />
                 </div>
               </div>
-              {!processed.dataDates && (
+              {ranged && <p className="text-xs text-muted-foreground">Tanggal data mengikuti rentang filter.</p>}
+              {!ranged && !processed.dataDates && (
                 <p className="text-xs text-amber-700">Tanggal tidak terbaca dari CSV. Isi manual.</p>
               )}
               <div>

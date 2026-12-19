@@ -60,6 +60,8 @@ export const devices = pgTable(
     deviceCode: text("device_code"), // `Fnnn` (FR) atau nomor Biostar
     deviceId: text("device_id"),
     ip: text("ip"),
+    // Perangkat bergerak (mis. Reader Mobile): lokasinya berpindah, jadi Line-nya dipilih per rekap, bukan di master.
+    isMobile: boolean("is_mobile").notNull().default(false),
     lineId: uuid("line_id")
       .notNull()
       .references(() => lines.id, { onDelete: "restrict" }),

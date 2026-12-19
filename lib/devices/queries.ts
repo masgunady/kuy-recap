@@ -12,6 +12,7 @@ export async function loadDeviceMaster(): Promise<DeviceMaster> {
         doorKey: devices.doorKey,
         lineName: lines.name,
         lineSite: lines.site,
+        isMobile: devices.isMobile,
       })
       .from(devices)
       .innerJoin(lines, eq(devices.lineId, lines.id))
@@ -48,6 +49,7 @@ export async function listDevices() {
       deviceCode: devices.deviceCode,
       deviceId: devices.deviceId,
       ip: devices.ip,
+      isMobile: devices.isMobile,
       lineId: devices.lineId,
       lineName: lines.name,
       isActive: devices.isActive,

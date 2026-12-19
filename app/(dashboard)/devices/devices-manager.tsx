@@ -42,6 +42,7 @@ type DeviceRow = {
   deviceCode: string | null;
   deviceId: string | null;
   ip: string | null;
+  isMobile: boolean;
   lineId: string;
   lineName: string;
   isActive: boolean;
@@ -281,7 +282,7 @@ function LineSection({ lines }: { lines: LineRow[] }) {
 
 const PAGE_SIZE = 40;
 
-const EMPTY_DEVICE = { source: "FR" as "FR" | "BIOSTAR", doorName: "", deviceCode: "", deviceId: "", ip: "", lineId: "" };
+const EMPTY_DEVICE = { source: "FR" as "FR" | "BIOSTAR", doorName: "", deviceCode: "", deviceId: "", ip: "", lineId: "", isMobile: false };
 
 function DeviceSection({ lines, devices }: { lines: LineRow[]; devices: DeviceRow[] }) {
   const { pending, error, run, clear } = useRun();
@@ -314,6 +315,7 @@ function DeviceSection({ lines, devices }: { lines: LineRow[]; devices: DeviceRo
       deviceId: d.deviceId ?? "",
       ip: d.ip ?? "",
       lineId: d.lineId,
+      isMobile: d.isMobile,
     });
     setOpen(true);
   }
@@ -395,7 +397,14 @@ function DeviceSection({ lines, devices }: { lines: LineRow[]; devices: DeviceRo
                 <TableRow key={d.id} className={d.isActive ? "" : "opacity-60"}>
                   <TableCell className="text-xs text-muted-foreground tabular-nums">{i + 1}</TableCell>
                   <TableCell className="text-xs">{d.source}</TableCell>
-                  <TableCell className="text-xs">{d.doorName}</TableCell>
+                  <TableCell className="text-xs">
+                    {d.doorName}
+                    {d.isMobile && (
+                      <span className="ml-1.5 rounded bg-violet-100 px-1.5 py-0.5 text-[10px] font-semibold text-violet-700" title="Line dipilih per rekap">
+                        Bergerak
+                      </span>
+                    )}
+                  </TableCell>
                   <TableCell className="font-mono text-[11px] text-muted-foreground">{d.doorKey}</TableCell>
                   <TableCell className="text-xs whitespace-nowrap">{d.lineName}</TableCell>
                   <TableCell className="text-xs">{d.ip ?? "-"}</TableCell>
@@ -482,6 +491,15 @@ function DeviceSection({ lines, devices }: { lines: LineRow[]; devices: DeviceRo
                     <Input id="dev-ip" value={form.ip} onChange={(e) => set("ip", e.target.value)} maxLength={15} />
                   </div>
                 </div>
+                <label className="flex items-start gap-2 text-sm">
+                  <input type="checkbox" className="mt-0.5" checked={form.isMobile} onChange={(e) => set("isMobile", e.target.checked)} />
+                  <span>
+                    Perangkat bergerak (mis. Reader Mobile)
+                    <span className="block text-xs text-muted-foreground">
+                      Lokasinya berpindah, jadi saat rekap Line-nya bisa dipilih per rekap. Line di atas dipakai bila tidak dipilih.
+                    </span>
+                  </span>
+                </label>
                 <ErrorBox message={open ? error : null} />
                 <DialogFooter>
                   <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={pending}>Batal</Button>

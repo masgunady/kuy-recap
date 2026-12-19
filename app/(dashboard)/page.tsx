@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { processCombinedCsv } from "@/app/actions/cross-action";
 import type { RecapStats } from "@/lib/recap";
 import { UnknownDoorsWarning } from "./unknown-doors";
+import { MobileReaderPanel } from "./mobile-reader";
 import { SaveToHistory, type ProcessedInput } from "./save-history";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -40,6 +41,7 @@ export default function KonsolidasiPage() {
   const [stats, setStats] = useState<CombinedStatsType | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [canManageDevices, setCanManageDevices] = useState(false);
+  const [lineNames, setLineNames] = useState<string[]>([]);
 
   const [fileFr, setFileFr] = useState<File | null>(null);
   const [fileBiostar, setFileBiostar] = useState<File | null>(null);
@@ -48,18 +50,34 @@ export default function KonsolidasiPage() {
   const [startTime, setStartTime] = useState<string>("00:00");
   const [endTime, setEndTime] = useState<string>("23:59");
 
+  // Opsional: isi keduanya untuk rentang lintas tanggal (shift malam). Kosong = hanya jam, semua tanggal di CSV.
+  const [startDate, setStartDate] = useState<string>("");
+  const [endDate, setEndDate] = useState<string>("");
+  // Line untuk perangkat bergerak pada rekap ini ("" = bawaan master).
+  const [mobileLine, setMobileLine] = useState<string>("");
+
   const [activeRangeLabel, setActiveRangeLabel] = useState<string>("");
   // Berkas dan rentang yang menghasilkan `stats`, dipakai tombol "Simpan ke history".
   const [processed, setProcessed] = useState<ProcessedInput | null>(null);
 
-  const handleProcess = () => {
+  const fmtDate = (d: string) => d.split("-").reverse().join("/");
+  const rangeLabel =
+    startDate && endDate
+      ? `${fmtDate(startDate)} ${startTime} s/d ${fmtDate(endDate)} ${endTime}`
+      : `${startTime} s/d ${endTime}`;
+
+  const handleProcess = (mobileOverride?: string) => {
     if (!fileFr || !fileBiostar) return;
+    const mobile = typeof mobileOverride === "string" ? mobileOverride : mobileLine;
 
     const formData = new FormData();
     formData.append("fileFr", fileFr);
     formData.append("fileBiostar", fileBiostar);
     formData.append("startTime", startTime);
     formData.append("endTime", endTime);
+    formData.append("startDate", startDate);
+    formData.append("endDate", endDate);
+    formData.append("mobileLine", mobile);
 
     setErrorMessage(null);
     startTransition(async () => {
@@ -69,8 +87,19 @@ export default function KonsolidasiPage() {
         if (result.success) {
           setStats(result.stats);
           setCanManageDevices(result.canManageDevices);
-          setActiveRangeLabel(`${startTime} s/d ${endTime}`);
-          setProcessed({ fileFr, fileBiostar, startTime, endTime, dataDates: result.dataDates });
+          setLineNames(result.lineNames);
+          setMobileLine(mobile);
+          setActiveRangeLabel(rangeLabel);
+          setProcessed({
+            fileFr,
+            fileBiostar,
+            startTime,
+            endTime,
+            startDate,
+            endDate,
+            mobileLine: mobile,
+            dataDates: result.dataDates,
+          });
         } else {
           setErrorMessage(result.error);
         }
@@ -125,7 +154,10 @@ export default function KonsolidasiPage() {
               <Input
                 type="file"
                 accept=".csv"
-                onChange={(e) => setFileFr(e.target.files?.[0] || null)}
+                onChange={(e) => {
+                  setFileFr(e.target.files?.[0] || null);
+                  setMobileLine("");
+                }}
                 disabled={isPending}
                 className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed z-20 file:cursor-pointer"
               />
@@ -166,7 +198,10 @@ export default function KonsolidasiPage() {
               <Input
                 type="file"
                 accept=".csv"
-                onChange={(e) => setFileBiostar(e.target.files?.[0] || null)}
+                onChange={(e) => {
+                  setFileBiostar(e.target.files?.[0] || null);
+                  setMobileLine("");
+                }}
                 disabled={isPending}
                 className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed z-20 file:cursor-pointer"
               />
@@ -181,7 +216,7 @@ export default function KonsolidasiPage() {
           <Sparkles className="h-3 w-3" />
           New Feature
         </span>
-        <div className="w-full md:w-1/2 mb-6">
+        <div className="w-full md:w-2/3 mb-6">
           {/* LABEL DENGAN TAG NEW FEATURE */}
           <div className="flex items-center justify-center gap-2 mb-4">
             <Label className="text-sm font-semibold flex items-center gap-2">
@@ -193,6 +228,17 @@ export default function KonsolidasiPage() {
           <div className="flex items-center justify-center gap-4">
             <div className="flex-1">
               <Label className="text-xs text-muted-foreground mb-1 block text-center">
+                Dari Tanggal (opsional)
+              </Label>
+              <Input
+                type="date"
+                aria-label="Tanggal mulai"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                disabled={isPending}
+                className="mb-2 text-center bg-white border-sky-200 focus-visible:ring-sky-500"
+              />
+              <Label className="text-xs text-muted-foreground mb-1 block text-center">
                 Dari Jam
               </Label>
               <Input
@@ -203,8 +249,19 @@ export default function KonsolidasiPage() {
                 className="text-center bg-white border-sky-200 focus-visible:ring-sky-500"
               />
             </div>
-            <ArrowRight className="h-5 w-5 text-slate-400 mt-5" />
+            <ArrowRight className="h-5 w-5 text-slate-400 mt-14" />
             <div className="flex-1">
+              <Label className="text-xs text-muted-foreground mb-1 block text-center">
+                Sampai Tanggal (opsional)
+              </Label>
+              <Input
+                type="date"
+                aria-label="Tanggal akhir"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                disabled={isPending}
+                className="mb-2 text-center bg-white border-sky-200 focus-visible:ring-sky-500"
+              />
               <Label className="text-xs text-muted-foreground mb-1 block text-center">
                 Sampai Jam
               </Label>
@@ -217,10 +274,15 @@ export default function KonsolidasiPage() {
               />
             </div>
           </div>
+          <p className="mt-3 text-center text-xs text-muted-foreground">
+            Kosongkan tanggal untuk memakai jam saja (semua tanggal di CSV; jam mulai lebih besar dari jam akhir dianggap
+            shift malam). Untuk shift malam yang jelas tanggalnya, isi kedua tanggal, misalnya 19/12/2026 22:00 s/d
+            20/12/2026 02:00.
+          </p>
         </div>
 
         <Button
-          onClick={handleProcess}
+          onClick={() => handleProcess()}
           disabled={
             !fileFr || !fileBiostar || !startTime || !endTime || isPending
           }
@@ -263,7 +325,16 @@ export default function KonsolidasiPage() {
             doors={stats.unknownDoors}
             canManage={canManageDevices}
             busy={isPending}
-            onAdded={handleProcess}
+            onAdded={() => handleProcess()}
+          />
+
+          <MobileReaderPanel
+            key={mobileLine}
+            usage={stats.mobileUsage}
+            lineNames={lineNames}
+            applied={mobileLine}
+            busy={isPending}
+            onApply={(line) => handleProcess(line)}
           />
 
           {/* CARD 1: TOTAL SELURUH KARYAWAN */}
