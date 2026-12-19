@@ -15,7 +15,12 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
   const { token } = await searchParams;
   const usable = looksLikeToken(token) && (await isResetTokenUsable(db, hashResetToken(token), new Date()));
   return (
-    <main className="flex min-h-screen items-center justify-center p-4">
+    <main className="relative flex min-h-screen items-center justify-center p-4">
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 -z-10 bg-cover bg-center bg-no-repeat opacity-35"
+        style={{ backgroundImage: "url(/peruri.jpg)" }}
+      />
       <Card className="w-full max-w-sm">
         <CardHeader className="items-center gap-4">
           <Image src="/apps-logo.png" alt="RiCap Logo" width={0} height={0} sizes="100vw" style={{ width: "140px", height: "auto" }} priority />
