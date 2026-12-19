@@ -7,6 +7,7 @@ import { resetPasswordAction } from "@/app/actions/password-reset-actions";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { PASSWORD_HINT, PASSWORD_MIN } from "@/lib/auth/password-policy";
 
 export function ResetForm({ token }: { token: string }) {
   const [show, setShow] = useState(false);
@@ -22,12 +23,12 @@ export function ResetForm({ token }: { token: string }) {
   return (
     <form action={action} className="flex flex-col gap-4">
       <input type="hidden" name="token" value={token} />
-      <p className="text-sm text-muted-foreground">Minimal 12 karakter. Tidak boleh sama dengan password lama.</p>
+      <p className="text-sm text-muted-foreground">{PASSWORD_HINT} Tidak boleh sama dengan password lama.</p>
       {(["password", "confirm"] as const).map((name) => (
         <div key={name} className="flex flex-col gap-2">
           <Label htmlFor={name}>{name === "password" ? "Password baru" : "Ulangi password baru"}</Label>
           <div className="relative">
-            <Input id={name} name={name} type={show ? "text" : "password"} autoComplete="new-password" className="pr-10" required minLength={12} />
+            <Input id={name} name={name} type={show ? "text" : "password"} autoComplete="new-password" className="pr-10" required minLength={PASSWORD_MIN} />
             {name === "password" && (
               <button
                 type="button"

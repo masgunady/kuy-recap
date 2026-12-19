@@ -10,7 +10,7 @@ export async function loginAction(
 ): Promise<{ error?: string } | undefined> {
   try {
     await signIn("credentials", {
-      email: formData.get("email"),
+      identifier: formData.get("identifier"),
       password: formData.get("password"),
       redirectTo: "/",
     });
@@ -18,7 +18,7 @@ export async function loginAction(
     if (e instanceof AuthError) {
       if ((e as { code?: string }).code === "rate_limited")
         return { error: "Terlalu banyak percobaan gagal. Coba lagi dalam beberapa menit." };
-      return { error: "Email atau password salah." };
+      return { error: "Email/NP atau password salah." };
     }
     throw e; // NEXT_REDIRECT harus dilempar ulang
   }

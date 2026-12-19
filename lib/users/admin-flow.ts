@@ -36,6 +36,7 @@ export type CreateDeps = MailDeps & {
 };
 
 export const DUPLICATE_EMAIL_MESSAGE = "Email sudah terdaftar. Cek daftar user (akun mungkin nonaktif).";
+export const DUPLICATE_NP_MESSAGE = "NP sudah dipakai user lain.";
 
 export async function createUserFlow(
   deps: CreateDeps,
@@ -47,7 +48,7 @@ export async function createUserFlow(
   const passwordHash = await deps.hash(randomBytes(32).toString("base64url"));
   const { token, hash: tokenHash } = generateResetToken();
   const created = await deps.createUser({ actorId, input, passwordHash, tokenHash, now });
-  if (!created.ok) return { ok: false, error: DUPLICATE_EMAIL_MESSAGE };
+  if (!created.ok) return { ok: false, error: created.reason === "duplicate_np" ? DUPLICATE_NP_MESSAGE : DUPLICATE_EMAIL_MESSAGE };
   const emailSent = await trySend(deps, () =>
     inviteEmail({ to: input.email, name: input.name, url: resetUrl(deps.origin(), token) }),
   );

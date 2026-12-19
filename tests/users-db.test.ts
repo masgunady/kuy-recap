@@ -50,7 +50,7 @@ describe.skipIf(!hasDb)("manajemen user terhadap DB", () => {
       const { users, passwordResetTokens, auditLogs } = await import("@/lib/db");
       const admin = await newUser(tx, { role: "admin", name: "Admin Pembuat" });
       const email = `baru-${Math.random().toString(36).slice(2)}@example.test`;
-      const r = await q.createUserWithInvite(tx, { actorId: admin.id, input: { email, name: "Baru", role: "operator" }, passwordHash: "h", tokenHash: "tok-hash", now });
+      const r = await q.createUserWithInvite(tx, { actorId: admin.id, input: { email, np: null, name: "Baru", role: "operator" }, passwordHash: "h", tokenHash: "tok-hash", now });
       expect(r.ok).toBe(true);
       if (!r.ok) return;
       const [u] = await tx.select().from(users).where(eq(users.id, r.id));
@@ -74,7 +74,7 @@ describe.skipIf(!hasDb)("manajemen user terhadap DB", () => {
       const existing = await newUser(tx);
       // Savepoint: pelanggaran unik di dalam transaksi uji tidak boleh membatalkan transaksi luar.
       const r = await tx.transaction((sp) =>
-        q.createUserWithInvite(sp as never, { actorId: admin.id, input: { email: existing.email, name: "X", role: "operator" }, passwordHash: "h", tokenHash: "t2", now }),
+        q.createUserWithInvite(sp as never, { actorId: admin.id, input: { email: existing.email, np: null, name: "X", role: "operator" }, passwordHash: "h", tokenHash: "t2", now }),
       );
       expect(r).toEqual({ ok: false, reason: "duplicate" });
     });

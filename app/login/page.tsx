@@ -36,8 +36,8 @@ export default function LoginPage() {
         <CardContent>
           <form action={action} className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
-              <Label htmlFor="email">Email</Label>
-              <Input id="email" name="email" type="email" autoComplete="username" required />
+              <Label htmlFor="identifier">Email atau NP</Label>
+              <Input id="identifier" name="identifier" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={254} required />
             </div>
             <div className="flex flex-col gap-2">
               <Label htmlFor="password">Password</Label>

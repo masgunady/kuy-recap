@@ -17,6 +17,7 @@ export async function listUsers(exec: Exec = db) {
     .select({
       id: users.id,
       email: users.email,
+      np: users.np,
       name: users.name,
       role: users.role,
       isActive: users.isActive,
@@ -38,7 +39,7 @@ export async function countActiveAdmins(exec: Exec = db): Promise<number> {
   return r?.n ?? 0;
 }
 
-export type AuditAction = "user.create" | "user.role_change" | "user.activate" | "user.deactivate" | "user.invite_send" | "user.reset_send";
+export type AuditAction = "user.create" | "user.np_change" | "user.role_change" | "user.activate" | "user.deactivate" | "user.invite_send" | "user.reset_send";
 
 /** Audit tanpa data sensitif: hanya id pelaku, id target, aksi, dan meta non-rahasia (role, status, jenis email). */
 export async function writeAdminAudit(
@@ -54,7 +55,7 @@ export async function writeAdminAudit(
   });
 }
 
-export type CreateResult = { ok: true; id: string } | { ok: false; reason: "duplicate" };
+export type CreateResult = { ok: true; id: string } | { ok: false; reason: "duplicate" | "duplicate_np" };
 
 /** Buat akun + token undangan + audit dalam satu transaksi. Email yang sudah ada: reason "duplicate". */
 export async function createUserWithInvite(
@@ -67,6 +68,7 @@ export async function createUserWithInvite(
         .insert(users)
         .values({
           email: p.input.email,
+          np: p.input.np,
           name: p.input.name,
           role: p.input.role,
           passwordHash: p.passwordHash,
@@ -79,7 +81,37 @@ export async function createUserWithInvite(
     });
   } catch (e) {
     const code = (e as { code?: string; cause?: { code?: string } })?.code ?? (e as { cause?: { code?: string } })?.cause?.code;
-    if (code === "23505") return { ok: false, reason: "duplicate" };
+    if (code === "23505") return { ok: false, reason: uniqueConstraint(e) === "users_np_uq" ? "duplicate_np" : "duplicate" };
+    throw e;
+  }
+}
+
+function uniqueConstraint(e: unknown): string | undefined {
+  const x = e as { constraint_name?: string; constraint?: string; cause?: { constraint_name?: string; constraint?: string } };
+  return x?.constraint_name ?? x?.constraint ?? x?.cause?.constraint_name ?? x?.cause?.constraint;
+}
+
+export type NpResult = { ok: true } | { ok: false; reason: "duplicate_np" | "target_missing" };
+
+/** Ubah NP user (null = hapus) + audit dalam satu transaksi. Meta audit hanya menyatakan ada/tidaknya NP. */
+export async function setUserNp(
+  exec: TxExec,
+  p: { actorId: string; targetId: string; np: string | null; now: Date },
+): Promise<NpResult> {
+  try {
+    return await exec.transaction(async (tx) => {
+      const rows = await tx
+        .update(users)
+        .set({ np: p.np, updatedAt: p.now })
+        .where(eq(users.id, p.targetId))
+        .returning({ id: users.id });
+      if (rows.length === 0) return { ok: false as const, reason: "target_missing" as const };
+      await writeAdminAudit(tx, { actorId: p.actorId, targetId: p.targetId, action: "user.np_change", meta: { hasNp: p.np !== null } });
+      return { ok: true as const };
+    });
+  } catch (e) {
+    const code = (e as { code?: string; cause?: { code?: string } })?.code ?? (e as { cause?: { code?: string } })?.cause?.code;
+    if (code === "23505") return { ok: false, reason: "duplicate_np" };
     throw e;
   }
 }

@@ -2,11 +2,12 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Mail, ShieldCheck, UserCheck, UserX } from "lucide-react";
+import { IdCard, Mail, ShieldCheck, UserCheck, UserX } from "lucide-react";
 import {
   createUserAction,
   sendUserAccessEmailAction,
   setUserActiveAction,
+  setUserNpAction,
   setUserRoleAction,
   type ActionResult,
 } from "@/app/actions/user-actions";
@@ -32,6 +33,7 @@ type Role = "admin" | "operator";
 type UserRow = {
   id: string;
   email: string;
+  np: string | null;
   name: string;
   role: Role;
   isActive: boolean;
@@ -67,6 +69,7 @@ function StatusBadge({ u }: { u: UserRow }) {
 type Dlg =
   | { kind: "add" }
   | { kind: "role"; user: UserRow }
+  | { kind: "np"; user: UserRow }
   | { kind: "deactivate"; user: UserRow }
   | { kind: "mail"; user: UserRow }
   | null;
@@ -77,8 +80,9 @@ export function UsersManager({ users, currentUserId }: { users: UserRow[]; curre
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [dlg, setDlg] = useState<Dlg>(null);
-  const [form, setForm] = useState({ email: "", name: "", role: "operator" as Role });
+  const [form, setForm] = useState({ email: "", np: "", name: "", role: "operator" as Role });
   const [newRole, setNewRole] = useState<Role>("operator");
+  const [newNp, setNewNp] = useState("");
   const [filter, setFilter] = useState("");
   const [sort, setSort] = useState<Sort>(null);
 
@@ -103,12 +107,13 @@ export function UsersManager({ users, currentUserId }: { users: UserRow[]; curre
     setError(null);
     setInfo(null);
     if (d?.kind === "role") setNewRole(d.user.role === "admin" ? "operator" : "admin");
-    if (d?.kind === "add") setForm({ email: "", name: "", role: "operator" });
+    if (d?.kind === "np") setNewNp(d.user.np ?? "");
+    if (d?.kind === "add") setForm({ email: "", np: "", name: "", role: "operator" });
     setDlg(d);
   }
 
   const q = filter.trim().toLowerCase();
-  const filtered = q ? users.filter((u) => `${u.email} ${u.name} ${u.role}`.toLowerCase().includes(q)) : users;
+  const filtered = q ? users.filter((u) => `${u.email} ${u.np ?? ""} ${u.name} ${u.role}`.toLowerCase().includes(q)) : users;
   const shown = sortUsers(filtered, sort);
   const activeAdmins = users.filter((u) => u.role === "admin" && u.isActive).length;
   const ariaSort = (k: SortKey) => ariaSortOf(sort, k);
@@ -128,7 +133,7 @@ export function UsersManager({ users, currentUserId }: { users: UserRow[]; curre
       <CardContent className="space-y-4 pt-4">
         {!dlg && <Notice message={error} tone="error" />}
         {!dlg && <Notice message={info} tone="info" />}
-        <Input placeholder="Cari email, nama, atau role…" value={filter} onChange={(e) => setFilter(e.target.value)} />
+        <Input placeholder="Cari email, NP, nama, atau role…" value={filter} onChange={(e) => setFilter(e.target.value)} />
         <Table className="min-w-[900px] md:min-w-0 table-fixed" containerClassName="max-h-[calc(100vh-26rem)] overflow-y-auto">
           <colgroup>
             <col className="w-[27%]" />
@@ -137,7 +142,7 @@ export function UsersManager({ users, currentUserId }: { users: UserRow[]; curre
             <col className="w-[14%]" />
             <col className="w-28" />
             <col className="w-36" />
-            <col className="w-32" />
+            <col className="w-40" />
           </colgroup>
           <TableHeader className="[&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:bg-slate-50 [&_th]:shadow-[inset_0_-1px_0_var(--color-border)]">
             <TableRow>
@@ -163,6 +168,7 @@ export function UsersManager({ users, currentUserId }: { users: UserRow[]; curre
                   <TableCell className="whitespace-normal text-xs">
                     <div className="truncate font-medium" title={u.name}>{u.name}{self && <span className="ml-1 text-[11px] font-normal text-muted-foreground">(Anda)</span>}</div>
                     <div className="truncate text-[11px] text-muted-foreground" title={u.email}>{u.email}</div>
+                    <div className="truncate text-[11px] text-muted-foreground">NP: {u.np ?? "-"}</div>
                   </TableCell>
                   <TableCell className="text-xs">{ROLE_LABEL[u.role]}</TableCell>
                   <TableCell><StatusBadge u={u} /></TableCell>
@@ -173,6 +179,9 @@ export function UsersManager({ users, currentUserId }: { users: UserRow[]; curre
                     <div className="flex justify-end gap-1">
                       <IconButton label={`Ubah role ${u.name}${selfHint}`} disabled={pending || self} onClick={() => open({ kind: "role", user: u })}>
                         <ShieldCheck className="h-4 w-4" />
+                      </IconButton>
+                      <IconButton label={`Ubah NP ${u.name}`} disabled={pending} onClick={() => open({ kind: "np", user: u })}>
+                        <IdCard className="h-4 w-4" />
                       </IconButton>
                       <IconButton
                         label={`${u.isActive ? "Nonaktifkan" : "Aktifkan"} ${u.name}${selfHint}`}
@@ -220,6 +229,11 @@ export function UsersManager({ users, currentUserId }: { users: UserRow[]; curre
               <Label htmlFor="usr-email" className="mb-1 block text-xs">Email</Label>
               <Input id="usr-email" type="email" value={form.email} maxLength={254} required autoComplete="off"
                 onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} />
+            </div>
+            <div>
+              <Label htmlFor="usr-np" className="mb-1 block text-xs">NP (opsional, untuk login)</Label>
+              <Input id="usr-np" value={form.np} maxLength={30} autoComplete="off"
+                onChange={(e) => setForm((f) => ({ ...f, np: e.target.value }))} />
             </div>
             <div>
               <Label htmlFor="usr-name" className="mb-1 block text-xs">Nama</Label>
@@ -272,6 +286,39 @@ export function UsersManager({ users, currentUserId }: { users: UserRow[]; curre
               {pending ? "Menyimpan…" : "Simpan"}
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={dlg?.kind === "np"} onOpenChange={(o) => !o && !pending && setDlg(null)}>
+        <DialogContent className="max-w-md">
+          <form
+            className="space-y-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (dlg?.kind !== "np") return;
+              const u = dlg.user;
+              run(() => setUserNpAction(u.id, newNp), `NP ${u.name} disimpan.`);
+            }}
+          >
+            <DialogHeader>
+              <DialogTitle>Ubah NP</DialogTitle>
+              <DialogDescription>
+                <span className="font-medium text-slate-800">{dlg?.kind === "np" ? dlg.user.name : ""}</span> bisa masuk
+                memakai NP ini atau email. Kosongkan untuk menghapus NP.
+              </DialogDescription>
+            </DialogHeader>
+            <div>
+              <Label htmlFor="usr-newnp" className="mb-1 block text-xs">NP</Label>
+              <Input id="usr-newnp" value={newNp} maxLength={30} autoComplete="off" onChange={(e) => setNewNp(e.target.value)} />
+            </div>
+            <Notice message={dlg?.kind === "np" ? modalError : null} tone="error" />
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setDlg(null)} disabled={pending}>Batal</Button>
+              <Button type="submit" disabled={pending} className="bg-sky-600 hover:bg-sky-700 text-white">
+                {pending ? "Menyimpan…" : "Simpan"}
+              </Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
 

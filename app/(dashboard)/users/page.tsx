@@ -11,11 +11,12 @@ export default async function UsersPage() {
   const access = await requireAccess("manage_users");
   if (!access.ok) redirect("/");
 
-  let users: { id: string; email: string; name: string; role: "admin" | "operator"; isActive: boolean; createdByName: string | null; createdAt: string; lastLoginAt: string | null; pending: boolean }[] | null = null;
+  let users: { id: string; email: string; np: string | null; name: string; role: "admin" | "operator"; isActive: boolean; createdByName: string | null; createdAt: string; lastLoginAt: string | null; pending: boolean }[] | null = null;
   try {
     users = (await listUsers()).map((u) => ({
       id: u.id,
       email: u.email,
+      np: u.np,
       name: u.name,
       role: u.role,
       isActive: u.isActive,

@@ -13,7 +13,7 @@ describe("validasi input user", () => {
   it("email dinormalisasi (trim, huruf kecil), nama dirapikan", () => {
     expect(parseCreateUserInput({ email: "  Budi@Example.COM ", name: "  Budi   S ", role: "admin" })).toEqual({
       ok: true,
-      data: { email: "budi@example.com", name: "Budi S", role: "admin" },
+      data: { email: "budi@example.com", np: null, name: "Budi S", role: "admin" },
     });
   });
   it("menolak email buruk, nama kosong/panjang, role tak dikenal, dan bukan objek", () => {
@@ -23,7 +23,7 @@ describe("validasi input user", () => {
     expect(parseCreateUserInput({ email: "a@b.co", name: "A", role: "superuser" }).ok).toBe(false);
     expect(parseCreateUserInput({ email: "a@b.co", name: "A" }).ok).toBe(false);
     expect(parseCreateUserInput(null).ok).toBe(false);
-    expect(parseCreateUserInput({ email: "a@b.co", name: "A", role: "admin", passwordHash: "x" })).toMatchObject({ ok: true, data: { email: "a@b.co", name: "A", role: "admin" } });
+    expect(parseCreateUserInput({ email: "a@b.co", name: "A", role: "admin", passwordHash: "x" })).toMatchObject({ ok: true, data: { email: "a@b.co", np: null, name: "A", role: "admin" } });
   });
   it("id, role, dan flag", () => {
     expect(parseUserId("nope").ok).toBe(false);
@@ -98,7 +98,7 @@ describe("buat akun + undangan (FakeMailer)", () => {
     };
     return { deps, mailer, created, logs };
   }
-  const input = { email: "baru@example.com", name: "Baru", role: "operator" as const };
+  const input = { email: "baru@example.com", np: null, name: "Baru", role: "operator" as const };
 
   it("password acak tak diketahui admin; hanya hash token tersimpan; email memuat tautan APP_URL", async () => {
     const { deps, mailer, created } = mk();
@@ -257,6 +257,7 @@ describe("otorisasi server action user", () => {
     setUserRoleAction: [ID, "admin"],
     setUserActiveAction: [ID, false],
     sendUserAccessEmailAction: [ID],
+    setUserNpAction: [ID, "NP1"],
   };
   it.each([
     ["operator", { ok: false, reason: "forbidden" }],
@@ -285,5 +286,28 @@ describe("otorisasi server action user", () => {
     expect(await mod.setUserActiveAction(ID, "false")).toMatchObject({ ok: false });
     expect(await mod.sendUserAccessEmailAction("x")).toMatchObject({ ok: false });
     expect(dbTouched).not.toHaveBeenCalled();
+  });
+});
+
+describe("NP user dan identitas login", () => {
+  it("NP dinormalisasi huruf besar; kosong jadi null; karakter aneh ditolak", async () => {
+    const { parseNp } = await import("@/lib/users/validation");
+    expect(parseNp(" ab-123 ")).toEqual({ ok: true, data: "AB-123" });
+    expect(parseNp("  ")).toEqual({ ok: true, data: null });
+    expect(parseNp(undefined)).toEqual({ ok: true, data: null });
+    expect(parseNp("a b").ok).toBe(false);
+    expect(parseNp("a@b").ok).toBe(false);
+    expect(parseNp("x".repeat(31)).ok).toBe(false);
+  });
+  it("buat user menerima NP opsional", () => {
+    expect(parseCreateUserInput({ email: "a@b.co", np: "np9", name: "A", role: "admin" })).toMatchObject({ ok: true, data: { np: "NP9" } });
+    expect(parseCreateUserInput({ email: "a@b.co", name: "A", role: "admin" })).toMatchObject({ ok: true, data: { np: null } });
+  });
+  it("identitas login: '@' = email (huruf kecil), selain itu NP (huruf besar)", async () => {
+    const { parseLoginIdentifier } = await import("@/lib/auth/identifier");
+    expect(parseLoginIdentifier(" Budi@Contoh.com ")).toEqual({ kind: "email", value: "budi@contoh.com" });
+    expect(parseLoginIdentifier(" np123 ")).toEqual({ kind: "np", value: "NP123" });
+    expect(parseLoginIdentifier("  ")).toBeNull();
+    expect(parseLoginIdentifier(null)).toBeNull();
   });
 });

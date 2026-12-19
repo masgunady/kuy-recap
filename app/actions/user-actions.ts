@@ -6,17 +6,18 @@ import { db } from "@/lib/db";
 import { requireAccess, denialMessage } from "@/lib/auth/guard";
 import { issueResetToken } from "@/lib/auth/reset-queries";
 import { createMailer, getAppOrigin } from "@/lib/mail/mailer";
-import { createUserFlow, sendAccessEmailFlow, EMAIL_FAILED_NOTE, type AccessDeps } from "@/lib/users/admin-flow";
+import { createUserFlow, sendAccessEmailFlow, DUPLICATE_NP_MESSAGE, EMAIL_FAILED_NOTE, type AccessDeps } from "@/lib/users/admin-flow";
 import {
   applyUserChange,
   createUserWithInvite,
   findAccessTarget,
   lastTokenIssuedAt,
+  setUserNp,
   writeAdminAudit,
   type UserChange,
 } from "@/lib/users/queries";
 import { RULE_MESSAGES } from "@/lib/users/rules";
-import { parseActiveFlag, parseCreateUserInput, parseRole, parseUserId } from "@/lib/users/validation";
+import { parseActiveFlag, parseCreateUserInput, parseNp, parseRole, parseUserId } from "@/lib/users/validation";
 
 // Semua action di file ini memanggil requireAccess("manage_users") di baris pertama (hanya admin).
 export type ActionResult<T = undefined> = { ok: true; data?: T; notice?: string } | { ok: false; error: string };
@@ -99,6 +100,24 @@ export async function sendUserAccessEmailAction(id: unknown): Promise<ActionResu
     return { ok: true, data: { kind: r.data.kind }, notice: r.data.emailSent ? undefined : EMAIL_FAILED_NOTE };
   } catch (e) {
     console.error("Kirim tautan user gagal:", e instanceof Error ? e.name : "error");
+    return { ok: false, error: DB_ERROR };
+  }
+}
+
+export async function setUserNpAction(id: unknown, np: unknown): Promise<ActionResult> {
+  const g = await guard();
+  if (!g.ok) return g;
+  const target = parseUserId(id);
+  if (!target.ok) return target;
+  const n = parseNp(np);
+  if (!n.ok) return n;
+  try {
+    const r = await setUserNp(db, { actorId: g.actorId, targetId: target.data, np: n.data, now: new Date() });
+    if (!r.ok) return { ok: false, error: r.reason === "duplicate_np" ? DUPLICATE_NP_MESSAGE : RULE_MESSAGES.target_missing };
+    revalidatePath("/users");
+    return { ok: true };
+  } catch (e) {
+    console.error("Ubah NP gagal:", e instanceof Error ? e.name : "error");
     return { ok: false, error: DB_ERROR };
   }
 }

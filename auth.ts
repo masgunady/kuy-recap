@@ -2,6 +2,7 @@ import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { eq } from "drizzle-orm";
+import { parseLoginIdentifier } from "@/lib/auth/identifier";
 import { db, users } from "@/lib/db";
 import { authConfig } from "./auth.config";
 import { canLogin } from "@/lib/auth/authorize";
@@ -16,7 +17,7 @@ export class RateLimitedError extends CredentialsSignin {
 
 
 const limiter = createLoginLimiter(pgAttemptStore);
-// Hash tiruan supaya waktu respons email tak dikenal mirip dengan password salah.
+// Hash tiruan supaya waktu respons email/NP tak dikenal mirip dengan password salah.
 const DUMMY_HASH = bcrypt.hashSync("dummy-password", 12);
 
 function clientIp(request: Request): string | null {
@@ -27,17 +28,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   providers: [
     Credentials({
-      credentials: { email: {}, password: {} },
+      credentials: { identifier: {}, password: {} },
       async authorize(credentials, request) {
-        const email = String(credentials?.email ?? "").trim().toLowerCase();
+        const id = parseLoginIdentifier(credentials?.identifier);
         const password = String(credentials?.password ?? "");
-        if (!email || !password) return null;
+        if (!id || !password) return null;
 
-        const keys = loginKeys(email, clientIp(request));
+        const keys = loginKeys(id.value, clientIp(request));
         const status = await limiter.check(keys);
         if (status.blocked) throw new RateLimitedError();
 
-        const [user] = await db.select().from(users).where(eq(users.email, email));
+        const [user] = await db.select().from(users).where(id.kind === "email" ? eq(users.email, id.value) : eq(users.np, id.value));
         const passwordOk = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
 
         if (!user || !passwordOk || !canLogin(user)) {

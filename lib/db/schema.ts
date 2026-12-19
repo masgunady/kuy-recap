@@ -99,6 +99,8 @@ export const users = pgTable(
   {
     id: id(),
     email: text("email").notNull(),
+    // Nomor Pegawai untuk login alternatif. Disimpan huruf besar; null = akun hanya login dengan email.
+    np: text("np"),
     passwordHash: text("password_hash").notNull(),
     name: text("name").notNull(),
     role: userRoleEnum("role").notNull().default("operator"),
@@ -110,7 +112,7 @@ export const users = pgTable(
     lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
     ...timestamps,
   },
-  (t) => [uniqueIndex("users_email_uq").on(t.email)],
+  (t) => [uniqueIndex("users_email_uq").on(t.email), uniqueIndex("users_np_uq").on(t.np)],
 );
 
 // Token reset password (Fase 6). Hanya hash SHA-256 yang disimpan, token mentah hanya ada di email.

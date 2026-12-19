@@ -20,12 +20,16 @@ function memoryStore(): AttemptStore {
 }
 
 describe("kebijakan password dan validasi", () => {
-  it("minimal 12 karakter dan maksimal 72 byte", () => {
-    expect(validatePassword("a".repeat(11))).toMatch(/minimal 12/);
-    expect(validatePassword("a".repeat(12))).toBeNull();
-    expect(validatePassword("a".repeat(72))).toBeNull();
-    expect(validatePassword("a".repeat(73))).toMatch(/maksimal 72/);
-    expect(validatePassword("é".repeat(37))).toMatch(/maksimal 72/); // 74 byte
+  it("minimal 8 karakter, maksimal 72 byte, wajib huruf + angka + simbol", () => {
+    expect(validatePassword("Ab1!xyz")).toMatch(/minimal 8/);
+    expect(validatePassword("Ab1!xyzw")).toBeNull();
+    expect(validatePassword("a1!" + "a".repeat(69))).toBeNull(); // 72 byte
+    expect(validatePassword("a1!" + "a".repeat(70))).toMatch(/maksimal 72/);
+    expect(validatePassword("é1!" + "é".repeat(35))).toMatch(/maksimal 72/); // 73 byte
+    expect(validatePassword("abcdefgh1")).toMatch(/huruf, angka, dan simbol/); // tanpa simbol
+    expect(validatePassword("abcdefg!")).toMatch(/huruf, angka, dan simbol/); // tanpa angka
+    expect(validatePassword("12345678!")).toMatch(/huruf, angka, dan simbol/); // tanpa huruf
+    expect(validatePassword("abc 1234")).toBeNull(); // spasi dihitung simbol
   });
   it("email dinormalisasi dan format dicek", () => {
     expect(parseRequestInput({ email: "  Budi@Contoh.COM " })).toEqual({ ok: true, data: { email: "budi@contoh.com" } });
@@ -39,7 +43,7 @@ describe("kebijakan password dan validasi", () => {
     expect(parseResetInput(ok)).toEqual({ ok: true, data: { token, password: ok.password } });
     expect(parseResetInput({ ...ok, token: "pendek" }).ok).toBe(false);
     expect(parseResetInput({ ...ok, token: undefined }).ok).toBe(false);
-    expect(parseResetInput({ ...ok, password: "pendek", confirm: "pendek" })).toMatchObject({ ok: false, error: expect.stringMatching(/minimal 12/) });
+    expect(parseResetInput({ ...ok, password: "A1!pnd", confirm: "A1!pnd" })).toMatchObject({ ok: false, error: expect.stringMatching(/minimal 8/) });
     expect(parseResetInput({ ...ok, confirm: "beda-sekali-123" })).toEqual({ ok: false, error: "Konfirmasi password tidak sama." });
   });
 });
