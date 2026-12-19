@@ -57,7 +57,7 @@ export function Navbar({
   return (
     <nav className="border-b bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60">
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
-        <div className="flex items-center gap-2">
+        <Link href="/" aria-label="Kembali ke beranda" className="flex items-center gap-2">
           <Image
             src="/apps-logo.png"
             alt="RiCap Logo"
@@ -67,7 +67,7 @@ export function Navbar({
             style={{ width: "110px", height: "auto" }} // Mengunci lebar, tinggi auto
             priority
           />
-        </div>
+        </Link>
 
         {/* 3. Hubungkan state 'open' ke Sheet */}
         <Sheet open={open} onOpenChange={setOpen}>

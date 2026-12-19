@@ -31,7 +31,6 @@ import {
   MapPin,
   Clock,
   ArrowRight,
-  Sparkles,
   Copy,
   ChevronDown,
 } from "lucide-react";
@@ -214,12 +213,8 @@ export default function KonsolidasiPage() {
 
       {/* RENTANG WAKTU KUSTOM & TOMBOL PROSES */}
       <div className="relative flex flex-col items-center w-full my-6 p-6 bg-slate-50 border border-sky-100 rounded-xl shadow-sm">
-        <span className="h-6 absolute right-[-4] top-[-4] flex items-center gap-1 bg-violet-100 text-violet-600 border border-violet-200 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide">
-          <Sparkles className="h-3 w-3" />
-          New Feature
-        </span>
         <div className="w-full md:w-2/3 mb-6">
-          {/* LABEL DENGAN TAG NEW FEATURE */}
+          {/* LABEL RENTANG WAKTU */}
           <div className="flex items-center justify-center gap-2 mb-4">
             <Label className="text-sm font-semibold flex items-center gap-2">
               <Clock className="h-4 w-4 text-sky-500" />
