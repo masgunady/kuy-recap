@@ -5,6 +5,7 @@ import { Smartphone } from "lucide-react";
 import type { MobileUsage } from "@/lib/recap";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 // Perangkat bergerak (mis. Reader Mobile) berpindah lokasi: sebagai pengganti mesin rusak atau untuk acara.
 // Line-nya dipilih per rekap. Pilihan ini tidak mengubah master device.
@@ -22,10 +23,48 @@ export function MobileReaderPanel({
   onApply: (lineName: string) => void;
 }) {
   const [choice, setChoice] = useState(applied);
+  // Popup muncul otomatis selama Line belum ditentukan; "Nanti" menutupnya (Line mengikuti master).
+  const [popupOpen, setPopupOpen] = useState(usage.length > 0 && applied === "");
+  const [popupChoice, setPopupChoice] = useState("");
   if (usage.length === 0) return null;
   const taps = usage.reduce((a, u) => a + u.taps, 0);
   const people = usage.reduce((a, u) => a + u.people, 0);
   return (
+    <>
+    <Dialog open={popupOpen} onOpenChange={setPopupOpen}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2 text-violet-800">
+            <Smartphone className="h-5 w-5" />
+            Terdeteksi Absensi dengan READER MOBILE
+          </DialogTitle>
+          <DialogDescription>
+            {usage.map((u) => u.doorName).join(", ")}: {taps.toLocaleString()} tap masuk, {people.toLocaleString()} orang.
+            Di manakah perangkat reader mobile ini dipakai? Tentukan Line-nya agar hasil rekap jelas menghitung orangnya
+            di Line pengganti tersebut. Pilihan ini hanya berlaku untuk rekap ini.
+          </DialogDescription>
+        </DialogHeader>
+        <NativeSelect aria-label="Line lokasi reader mobile" value={popupChoice} onChange={(e) => setPopupChoice(e.target.value)} disabled={busy}>
+          <option value="">Pilih Line…</option>
+          {lineNames.map((n) => (
+            <option key={n} value={n}>{n}</option>
+          ))}
+        </NativeSelect>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setPopupOpen(false)} disabled={busy}>Nanti</Button>
+          <Button
+            disabled={busy || !popupChoice}
+            onClick={() => {
+              setPopupOpen(false);
+              onApply(popupChoice);
+            }}
+            className="bg-violet-600 text-white hover:bg-violet-700"
+          >
+            Tentukan Lokasi
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
     <div className="rounded-lg border border-violet-200 bg-violet-50 p-4 text-sm text-violet-900 sm:col-span-2">
       <div className="flex items-center gap-2 font-semibold">
         <Smartphone className="h-4 w-4" />
@@ -56,5 +95,6 @@ export function MobileReaderPanel({
         {applied && <span className="text-xs">Saat ini dihitung di: <strong>{applied}</strong></span>}
       </div>
     </div>
+    </>
   );
 }

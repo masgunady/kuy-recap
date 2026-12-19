@@ -16,8 +16,8 @@ export type ProcessedInput = {
   fileBiostar: File;
   startTime: string;
   endTime: string;
-  startDate: string; // kosong = tanpa filter tanggal
-  endDate: string;
+  startDate?: string; // kosong = tanpa filter tanggal (input tanggal sudah dihapus dari form)
+  endDate?: string;
   mobileLine: string; // kosong = bawaan master
   dataDates: DataDates | null;
 };
@@ -34,12 +34,14 @@ export function SaveToHistory({ processed }: { processed: ProcessedInput }) {
   const [result, setResult] = useState<SaveResult | null>(null);
   const [savedId, setSavedId] = useState<string | null>(null);
 
-  const ranged = !!processed.startDate && !!processed.endDate;
+  const startDate = processed.startDate ?? "";
+  const endDate = processed.endDate ?? "";
+  const ranged = !!startDate && !!endDate;
 
   function openDialog() {
     // Dengan filter tanggal, tanggal data = rentang filter (dikunci); selain itu dari isi CSV.
-    setFrom(ranged ? processed.startDate : (processed.dataDates?.from ?? ""));
-    setTo(ranged ? processed.endDate : (processed.dataDates?.to ?? ""));
+    setFrom(ranged ? startDate : (processed.dataDates?.from ?? ""));
+    setTo(ranged ? endDate : (processed.dataDates?.to ?? ""));
     setNote("");
     setResult(null);
     setSavedId(null);
@@ -52,8 +54,8 @@ export function SaveToHistory({ processed }: { processed: ProcessedInput }) {
     fd.append("fileBiostar", processed.fileBiostar);
     fd.append("startTime", processed.startTime);
     fd.append("endTime", processed.endTime);
-    fd.append("startDate", processed.startDate);
-    fd.append("endDate", processed.endDate);
+    fd.append("startDate", startDate);
+    fd.append("endDate", endDate);
     fd.append("mobileLine", processed.mobileLine);
     fd.append("dataDateFrom", from);
     fd.append("dataDateTo", to);
@@ -113,7 +115,7 @@ export function SaveToHistory({ processed }: { processed: ProcessedInput }) {
             >
               <p className="text-sm">
                 Rentang: <span className="font-semibold">
-                  {ranged ? `${processed.startDate.split("-").reverse().join("/")} ${processed.startTime} s/d ${processed.endDate.split("-").reverse().join("/")} ${processed.endTime}` : `${processed.startTime} s/d ${processed.endTime}`}
+                  {ranged ? `${startDate.split("-").reverse().join("/")} ${processed.startTime} s/d ${endDate.split("-").reverse().join("/")} ${processed.endTime}` : `${processed.startTime} s/d ${processed.endTime}`}
                 </span>
                 {processed.mobileLine && <> · Perangkat bergerak dihitung di <span className="font-semibold">{processed.mobileLine}</span></>}
               </p>

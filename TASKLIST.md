@@ -63,6 +63,8 @@ Turunan dari [ANALYZE.md](ANALYZE.md) bagian 10. Diperbarui 2026-12-18.
 - [x] Tanggal data history mengikuti rentang filter; duplikat memperhitungkan tanggal
 - [x] Kolom `devices.is_mobile` (migrasi 0007, Reader Mobile yang ada ditandai), centang di form device
 - [x] Line perangkat bergerak dipilih per rekap (panel "Hitung ulang"), tidak mengubah master; tersimpan di audit history
+- [x] Form shift malam hanya jam (tanpa input tanggal; jam mulai > jam akhir = lewat tengah malam)
+- [x] Popup "Terdeteksi Absensi dengan READER MOBILE" dengan tombol "Tentukan Lokasi" (pilih Line)
 
 ## Fase 7: Penutupan
 - [ ] Jalankan hasil Sheets dan DB berdampingan sampai sama

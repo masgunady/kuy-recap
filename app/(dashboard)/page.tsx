@@ -50,9 +50,6 @@ export default function KonsolidasiPage() {
   const [startTime, setStartTime] = useState<string>("00:00");
   const [endTime, setEndTime] = useState<string>("23:59");
 
-  // Opsional: isi keduanya untuk rentang lintas tanggal (shift malam). Kosong = hanya jam, semua tanggal di CSV.
-  const [startDate, setStartDate] = useState<string>("");
-  const [endDate, setEndDate] = useState<string>("");
   // Line untuk perangkat bergerak pada rekap ini ("" = bawaan master).
   const [mobileLine, setMobileLine] = useState<string>("");
 
@@ -60,11 +57,7 @@ export default function KonsolidasiPage() {
   // Berkas dan rentang yang menghasilkan `stats`, dipakai tombol "Simpan ke history".
   const [processed, setProcessed] = useState<ProcessedInput | null>(null);
 
-  const fmtDate = (d: string) => d.split("-").reverse().join("/");
-  const rangeLabel =
-    startDate && endDate
-      ? `${fmtDate(startDate)} ${startTime} s/d ${fmtDate(endDate)} ${endTime}`
-      : `${startTime} s/d ${endTime}`;
+  const rangeLabel = `${startTime} s/d ${endTime}`;
 
   const handleProcess = (mobileOverride?: string) => {
     if (!fileFr || !fileBiostar) return;
@@ -75,8 +68,6 @@ export default function KonsolidasiPage() {
     formData.append("fileBiostar", fileBiostar);
     formData.append("startTime", startTime);
     formData.append("endTime", endTime);
-    formData.append("startDate", startDate);
-    formData.append("endDate", endDate);
     formData.append("mobileLine", mobile);
 
     setErrorMessage(null);
@@ -95,8 +86,6 @@ export default function KonsolidasiPage() {
             fileBiostar,
             startTime,
             endTime,
-            startDate,
-            endDate,
             mobileLine: mobile,
             dataDates: result.dataDates,
           });
@@ -228,17 +217,6 @@ export default function KonsolidasiPage() {
           <div className="flex items-center justify-center gap-4">
             <div className="flex-1">
               <Label className="text-xs text-muted-foreground mb-1 block text-center">
-                Dari Tanggal (opsional)
-              </Label>
-              <Input
-                type="date"
-                aria-label="Tanggal mulai"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                disabled={isPending}
-                className="mb-2 text-center bg-white border-sky-200 focus-visible:ring-sky-500"
-              />
-              <Label className="text-xs text-muted-foreground mb-1 block text-center">
                 Dari Jam
               </Label>
               <Input
@@ -249,19 +227,8 @@ export default function KonsolidasiPage() {
                 className="text-center bg-white border-sky-200 focus-visible:ring-sky-500"
               />
             </div>
-            <ArrowRight className="h-5 w-5 text-slate-400 mt-14" />
+            <ArrowRight className="h-5 w-5 text-slate-400 mt-5" />
             <div className="flex-1">
-              <Label className="text-xs text-muted-foreground mb-1 block text-center">
-                Sampai Tanggal (opsional)
-              </Label>
-              <Input
-                type="date"
-                aria-label="Tanggal akhir"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                disabled={isPending}
-                className="mb-2 text-center bg-white border-sky-200 focus-visible:ring-sky-500"
-              />
               <Label className="text-xs text-muted-foreground mb-1 block text-center">
                 Sampai Jam
               </Label>
@@ -274,11 +241,11 @@ export default function KonsolidasiPage() {
               />
             </div>
           </div>
-          <p className="mt-3 text-center text-xs text-muted-foreground">
-            Kosongkan tanggal untuk memakai jam saja (semua tanggal di CSV; jam mulai lebih besar dari jam akhir dianggap
-            shift malam). Untuk shift malam yang jelas tanggalnya, isi kedua tanggal, misalnya 19/12/2026 22:00 s/d
-            20/12/2026 02:00.
-          </p>
+          {startTime > endTime && (
+            <p className="mt-3 text-center text-xs text-muted-foreground">
+              Shift malam: {startTime} sampai {endTime} hari berikutnya (melewati tengah malam).
+            </p>
+          )}
         </div>
 
         <Button
@@ -329,7 +296,7 @@ export default function KonsolidasiPage() {
           />
 
           <MobileReaderPanel
-            key={mobileLine}
+            key={`${mobileLine}|${stats.mobileUsage.map((u) => u.doorName).join(",")}`}
             usage={stats.mobileUsage}
             lineNames={lineNames}
             applied={mobileLine}
