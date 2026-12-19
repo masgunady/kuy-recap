@@ -70,13 +70,13 @@ Turunan dari [ANALYZE.md](ANALYZE.md) bagian 10. Diperbarui 2026-12-18.
 ## Fase 7: Penutupan
 - [x] Jalankan hasil Sheets dan DB berdampingan sampai sama (2026-12-19: snapshot, Sheets live, dan DB identik di kedua rentang jam; master DB punya 2 NP pengamanan lebih banyak dari Sheets, tidak memengaruhi sample)
 - [ ] Hapus `googleapis` dan rotasi atau cabut kredensial service account
-- [ ] Hapus halaman `/fr` dan `/biostar` (jika disetujui)
+- [x] Hapus halaman `/fr` dan `/biostar` (disetujui 2026-12-19)
 
 ## Keputusan yang masih menunggu
 - [x] Line dan Site perangkat yang dulu `BELUM DITENTUKAN` (sheet sudah diperbarui)
 - [ ] Verifikasi kebenaran Line tiap perangkat di sheet dan nama asli `F010`
 - [x] Perlakuan `BELUM DITENTUKAN` di Jakarta/Karawang untuk device baru (diputuskan di Fase 3: kategori ketiga)
-- [ ] Apakah `/fr` dan `/biostar` dihapus
+- [x] Apakah `/fr` dan `/biostar` dihapus (diputuskan 2026-12-19: dihapus)
 - [x] Perilaku `READER MOBILE` (diputuskan 2026-12-19: alat absen bergerak, pengganti mesin rusak atau untuk acara; satu nama, satu pemakaian per rekap; Line dipilih per rekap, bawaan Line master)
 - [x] Input tanggal untuk shift malam (Fase 6c: rentang lintas tanggal, mis. 19/12/2026 22:00 sampai 20/12/2026 02:00)
 - [x] Perlukah tap pulang dipertimbangkan untuk mitigasi bencana (diputuskan 2026-12-19: tidak perlu, rekap tetap hanya tap masuk)

@@ -37,18 +37,6 @@ export function Navbar({
       color: "text-sky-400",
       bg: "bg-sky-400",
     },
-    {
-      href: "/biostar",
-      label: "Biostar Mode",
-      color: "text-teal-500",
-      bg: "bg-teal-500",
-    },
-    {
-      href: "/fr",
-      label: "FR Mode",
-      color: "text-cyan-400",
-      bg: "bg-cyan-400",
-    },
     ...(canViewHistory
       ? [{ href: "/history", label: "History Rekap", color: "text-slate-600", bg: "bg-slate-500" }]
       : []),

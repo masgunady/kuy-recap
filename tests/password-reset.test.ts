@@ -195,7 +195,7 @@ describe("route publik di proxy", () => {
     for (const p of PUBLIC_PATHS) expect(check(p)).toBe(true);
   });
   it("route lain tetap terkunci tanpa sesi, termasuk yang mirip", () => {
-    for (const p of ["/", "/history", "/devices", "/employees", "/fr", "/biostar", "/login/x", "/forgot-password/x", "/reset-passwords", "/reset-password/x", "/forgot-passwordx", "/api/foo"])
+    for (const p of ["/", "/history", "/devices", "/employees", "/login/x", "/forgot-password/x", "/reset-passwords", "/reset-password/x", "/forgot-passwordx", "/api/foo"])
       expect(check(p)).toBe(false);
     expect(check("/history", { user: { id: "u" } })).toBe(true);
   });
