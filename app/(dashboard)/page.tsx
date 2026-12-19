@@ -57,6 +57,15 @@ export default function KonsolidasiPage() {
   // Berkas dan rentang yang menghasilkan `stats`, dipakai tombol "Simpan ke history".
   const [processed, setProcessed] = useState<ProcessedInput | null>(null);
 
+  // Ganti berkas = hasil lama tidak berlaku lagi: kosongkan hasil dan pilihan Line Reader Mobile,
+  // supaya popup tidak muncul dari hasil berkas sebelumnya.
+  const resetResult = () => {
+    setStats(null);
+    setProcessed(null);
+    setErrorMessage(null);
+    setMobileLine("");
+  };
+
   const rangeLabel = `${startTime} s/d ${endTime}`;
 
   const handleProcess = (mobileOverride?: string) => {
@@ -145,7 +154,7 @@ export default function KonsolidasiPage() {
                 accept=".csv"
                 onChange={(e) => {
                   setFileFr(e.target.files?.[0] || null);
-                  setMobileLine("");
+                  resetResult();
                 }}
                 disabled={isPending}
                 className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed z-20 file:cursor-pointer"
@@ -189,7 +198,7 @@ export default function KonsolidasiPage() {
                 accept=".csv"
                 onChange={(e) => {
                   setFileBiostar(e.target.files?.[0] || null);
-                  setMobileLine("");
+                  resetResult();
                 }}
                 disabled={isPending}
                 className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed z-20 file:cursor-pointer"
