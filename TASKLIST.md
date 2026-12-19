@@ -71,6 +71,6 @@ Turunan dari [ANALYZE.md](ANALYZE.md) bagian 10. Diperbarui 2026-12-18.
 - [ ] Perilaku `READER MOBILE`
 - [ ] Input tanggal untuk shift malam
 - [ ] Perlukah tap pulang dipertimbangkan untuk mitigasi bencana
-- [ ] Penyimpanan CSV mentah dan masa retensi history
+- [x] Penyimpanan CSV mentah dan masa retensi history (diputuskan 2026-12-19: CSV mentah tidak disimpan, hanya agregat dan hash file; retensi tetap hapus manual oleh admin; tinjau ulang bila ada kebutuhan audit)
 - [x] Daftar user, role, dan siapa yang membuat akun (Fase 6b: akun hanya dibuat admin)
 - [ ] Target deploy
