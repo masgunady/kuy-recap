@@ -30,6 +30,10 @@ export class SmtpMailer implements Mailer {
       port: cfg.port,
       secure: cfg.secure,
       auth: cfg.user ? { user: cfg.user, pass: cfg.pass } : undefined,
+      // Tanpa ini nodemailer menunggu ±2 menit bila SMTP tak terjangkau, dan request admin ikut menggantung.
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 20_000,
     });
   }
   async send(msg: MailMessage) {
