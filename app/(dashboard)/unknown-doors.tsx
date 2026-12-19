@@ -37,7 +37,7 @@ function Row({
   return (
     <li className="space-y-1 py-2">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="rounded bg-amber-100 px-1.5 text-[10px] font-semibold text-amber-800">{door.source}</span>
+        <span className="rounded bg-violet-100 px-1.5 text-[10px] font-semibold text-violet-800">{door.source}</span>
         <span className="font-medium text-slate-800 break-all">{door.doorName}</span>
         <span className="text-xs text-slate-600">
           {door.taps.toLocaleString()} tap, {door.people.toLocaleString()} orang
@@ -47,7 +47,7 @@ function Row({
             <NativeSelect
               wrapperClassName="w-44"
               aria-label={`Line untuk ${door.doorName}`}
-              className="h-8 bg-white text-xs focus-visible:ring-amber-500"
+              className="h-8 bg-white text-xs focus-visible:ring-violet-500"
               value={lineId}
               onChange={(e) => setLineId(e.target.value)}
               disabled={saving || busy}
@@ -57,7 +57,7 @@ function Row({
                 <option key={l.id} value={l.id}>{l.name}</option>
               ))}
             </NativeSelect>
-            <Button size="sm" disabled={!lineId || saving || busy} onClick={add} className="h-8 bg-amber-600 text-white hover:bg-amber-700">
+            <Button size="sm" disabled={!lineId || saving || busy} onClick={add} className="h-8 bg-violet-600 text-white hover:bg-violet-700">
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Tambah device"}
             </Button>
           </span>
@@ -114,7 +114,7 @@ export function UnknownDoorsWarning({
 
   const people = doors.reduce((a, d) => a + d.people, 0);
   return (
-    <div role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 md:col-span-2">
+    <div role="alert" className="rounded-lg border border-violet-200 bg-violet-50 p-4 text-sm text-violet-900 md:col-span-2">
       <div className="flex items-center gap-2 font-semibold">
         <AlertTriangle className="h-4 w-4" />
         {doors.length} perangkat belum terdata
@@ -127,7 +127,7 @@ export function UnknownDoorsWarning({
           : " Minta admin menambahkan perangkat ini, lalu proses ulang rekap."}
       </p>
       {loadError && <div className="mt-1 text-xs text-red-700">{loadError}</div>}
-      <ul className="mt-2 divide-y divide-amber-200">
+      <ul className="mt-2 divide-y divide-violet-200">
         {doors.map((d) => (
           <Row key={`${d.source}:${d.doorName}`} door={d} lines={lines} canManage={canManage} busy={busy} onAdd={add} />
         ))}
