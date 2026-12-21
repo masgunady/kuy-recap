@@ -21,7 +21,6 @@ export default async function DevicesPage() {
 
   return (
     <main className="flex-1 space-y-6 p-4 md:p-8 pt-6 w-full max-w-7xl mx-auto">
-      <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Kelola Device dan Line</h2>
       {data ? (
         <DevicesManager lines={data.lines} devices={data.devices} />
       ) : (

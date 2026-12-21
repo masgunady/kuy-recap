@@ -124,7 +124,7 @@ export function UsersManager({ users, currentUserId }: { users: UserRow[]; curre
     <Card className="border-sky-100 shadow-sm">
       <CardHeader className="flex flex-row items-center justify-between gap-2 border-b bg-slate-50/50 py-3">
         <CardTitle className="text-base">
-          User ({users.length}, admin aktif {activeAdmins})
+          User Pengelola Aplikasi ({users.length}, admin aktif {activeAdmins})
         </CardTitle>
         <Button size="sm" onClick={() => open({ kind: "add" })} className="bg-sky-600 hover:bg-sky-700 text-white">
           Tambah User

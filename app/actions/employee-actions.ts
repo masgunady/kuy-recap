@@ -119,10 +119,15 @@ function importError(e: unknown): { ok: false; error: string } {
   return { ok: false, error: "Gagal memproses file atau membaca database. Coba lagi." };
 }
 
+// Impor CSV/xlsx dinonaktifkan sementara (tombol disembunyikan di UI). Ubah ke true untuk mengaktifkan lagi.
+const IMPORT_ENABLED = false;
+const IMPORT_OFF = { ok: false, error: "Impor karyawan dinonaktifkan." } as const;
+
 // Tahap 1: pratinjau. Tidak menulis apa pun ke database.
 export async function previewEmployeeImportAction(formData: FormData): Promise<ActionResult<ImportSummary>> {
   const g = await guard();
   if (!g.ok) return g;
+  if (!IMPORT_ENABLED) return IMPORT_OFF;
   try {
     return { ok: true, data: summarize(await analyzeUpload(formData)) };
   } catch (e) {
@@ -136,6 +141,7 @@ export async function applyEmployeeImportAction(
 ): Promise<ActionResult<ImportSummary & { added: number; updated: number }>> {
   const g = await guard();
   if (!g.ok) return g;
+  if (!IMPORT_ENABLED) return IMPORT_OFF;
   const updateExisting = formData.get("updateExisting") === "true";
   try {
     const report = await analyzeUpload(formData);

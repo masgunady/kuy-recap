@@ -19,7 +19,6 @@ export default async function EmployeesPage() {
 
   return (
     <main className="flex-1 space-y-6 p-4 md:p-8 pt-6 w-full max-w-7xl mx-auto">
-      <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Kelola Karyawan Pengamanan</h2>
       {employees ? (
         <EmployeesManager employees={employees} />
       ) : (

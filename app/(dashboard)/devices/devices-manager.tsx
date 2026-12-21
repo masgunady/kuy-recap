@@ -366,7 +366,7 @@ function DeviceSection({ lines, devices }: { lines: LineRow[]; devices: DeviceRo
   return (
     <Card className="border-sky-100 shadow-sm">
       <CardHeader className="flex flex-row items-center justify-between border-b bg-slate-50/50 py-3">
-        <CardTitle className="text-base">Device ({devices.length})</CardTitle>
+        <CardTitle className="text-base">Device/Perangkat Absensi ({devices.length})</CardTitle>
         <Button size="sm" onClick={startAdd} className="bg-sky-600 hover:bg-sky-700 text-white">
           Tambah Device
         </Button>

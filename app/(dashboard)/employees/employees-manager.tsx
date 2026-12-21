@@ -319,12 +319,9 @@ export function EmployeesManager({ employees }: { employees: EmployeeRow[] }) {
     <Card className="border-sky-100 shadow-sm">
       <CardHeader className="flex flex-row items-center justify-between border-b bg-slate-50/50 py-3">
         <CardTitle className="text-base">
-          Karyawan ({employees.length}, aktif {activeCount})
+          Anggota Divisi Pengamanan ({employees.length}, aktif {activeCount})
         </CardTitle>
         <div className="space-x-2">
-          <Button size="sm" variant="outline" onClick={() => setImportOpen(true)}>
-            Impor CSV/xlsx
-          </Button>
           <Button size="sm" onClick={startAdd} className="bg-sky-600 hover:bg-sky-700 text-white">
             Tambah Karyawan
           </Button>
