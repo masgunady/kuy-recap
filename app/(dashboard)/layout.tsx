@@ -1,4 +1,5 @@
 import { Navbar } from "@/components/navbar";
+import { PageBackground } from "@/components/page-background";
 import { Footer } from "@/components/footer";
 import { redirect } from "next/navigation";
 import { requireAccess } from "@/lib/auth/guard";
@@ -15,11 +16,7 @@ export default async function DashboardLayout({
 
   return (
     <div className="relative flex min-h-screen flex-col">
-      <div
-      aria-hidden
-      className="pointer-events-none fixed inset-0 -z-10 bg-cover bg-center bg-no-repeat opacity-35"
-      style={{ backgroundImage: "url(/peruri-photo.webp)" }}
-    />
+      <PageBackground variant="dashboard" />
       <Navbar
         canViewHistory={can(access.role, "history")}
         canManageDevices={can(access.role, "manage_devices")}

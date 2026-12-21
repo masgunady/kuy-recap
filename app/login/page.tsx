@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { PageBackground } from "@/components/page-background";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -15,11 +16,7 @@ export default function LoginPage() {
   const [state, action, pending] = useActionState(loginAction, undefined);
   return (
     <main className="relative flex min-h-screen items-center justify-center p-4">
-      <div
-      aria-hidden
-      className="pointer-events-none fixed inset-0 -z-10 bg-cover bg-center bg-no-repeat opacity-35"
-      style={{ backgroundImage: "url(/peruri.jpg)" }}
-    />
+      <PageBackground variant="login" />
       <Card
         className={`w-full max-w-sm animate-in fade-in-0 slide-in-from-bottom-2 duration-500 motion-reduce:animate-none transition-all ${
           pending ? "scale-[0.98] opacity-60 blur-[1px]" : ""
