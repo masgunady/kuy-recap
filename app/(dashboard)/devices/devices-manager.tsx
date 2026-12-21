@@ -87,7 +87,7 @@ function ErrorBox({ message }: { message: string | null }) {
 function StatusBadge({ active }: { active: boolean }) {
   return (
     <span
-      className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${active ? "bg-emerald-100 text-emerald-700" : "bg-slate-200 text-slate-600"}`}
+      className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${active ? "bg-[#3E3EF0] text-white" : "bg-slate-200 text-slate-600"}`}
     >
       {active ? "Aktif" : "Nonaktif"}
     </span>
@@ -527,9 +527,9 @@ function DeviceSection({ lines, devices }: { lines: LineRow[]; devices: DeviceRo
 export function DevicesManager({ lines, devices }: { lines: LineRow[]; devices: DeviceRow[] }) {
   return (
     <Tabs defaultValue="device" className="space-y-4">
-      <TabsList>
-        <TabsTrigger value="device">Device ({devices.length})</TabsTrigger>
-        <TabsTrigger value="line">Line ({lines.length})</TabsTrigger>
+      <TabsList className="w-full sm:w-fit">
+        <TabsTrigger value="device" className="group/tab">Device <span className="rounded-full bg-brand-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-brand-800 group-data-[state=active]/tab:bg-white/20 group-data-[state=active]/tab:text-white">{devices.length}</span></TabsTrigger>
+        <TabsTrigger value="line" className="group/tab">Line <span className="rounded-full bg-brand-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-brand-800 group-data-[state=active]/tab:bg-white/20 group-data-[state=active]/tab:text-white">{lines.length}</span></TabsTrigger>
       </TabsList>
       <TabsContent value="device">
         <DeviceSection lines={lines} devices={devices} />

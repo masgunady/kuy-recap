@@ -95,8 +95,8 @@ export function SaveToHistory({ processed }: { processed: ProcessedInput }) {
 
           {savedId ? (
             <>
-              <div role="status" className="flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
-                <Check className="h-4 w-4" aria-hidden /> Rekap tersimpan.
+              <div role="status" className="flex items-center gap-2 rounded-md border border-[#3E3EF0]/30 bg-[#3E3EF0]/10 p-3 text-sm text-brand-900">
+                <Check className="h-4 w-4 text-[#3E3EF0]" aria-hidden /> Rekap tersimpan.
               </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setOpen(false)}>Tutup</Button>

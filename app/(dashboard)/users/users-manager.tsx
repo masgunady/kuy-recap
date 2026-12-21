@@ -62,7 +62,7 @@ function StatusBadge({ u }: { u: UserRow }) {
     ? ["bg-slate-200 text-slate-600", "Nonaktif"]
     : u.pending
       ? ["bg-amber-100 text-amber-700", "Menunggu aktivasi"]
-      : ["bg-emerald-100 text-emerald-700", "Aktif"];
+      : ["bg-[#3E3EF0] text-white", "Aktif"];
   return <span className={`whitespace-nowrap rounded px-1.5 py-0.5 text-[11px] font-semibold ${cls}`}>{label}</span>;
 }
 

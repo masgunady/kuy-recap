@@ -68,7 +68,7 @@ function TextCell({ value }: { value: string | null }) {
 function StatusBadge({ active }: { active: boolean }) {
   return (
     <span
-      className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${active ? "bg-emerald-100 text-emerald-700" : "bg-slate-200 text-slate-600"}`}
+      className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${active ? "bg-[#3E3EF0] text-white" : "bg-slate-200 text-slate-600"}`}
     >
       {active ? "Aktif" : "Nonaktif"}
     </span>
