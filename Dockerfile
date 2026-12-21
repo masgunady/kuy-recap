@@ -29,6 +29,7 @@ COPY package.json /tmp/package.json
 RUN npm init -y >/dev/null \
     && npm install --no-audit --no-fund --omit=dev \
        "drizzle-kit@$(node -p "require('/tmp/package.json').devDependencies['drizzle-kit']")" \
+       "drizzle-orm@$(node -p "require('/tmp/package.json').dependencies['drizzle-orm']")" \
        "dotenv@$(node -p "require('/tmp/package.json').dependencies.dotenv")" \
        "postgres@$(node -p "require('/tmp/package.json').dependencies.postgres")"
 
