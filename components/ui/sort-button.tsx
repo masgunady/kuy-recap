@@ -23,7 +23,7 @@ function SortButton<K extends string>({
       type="button"
       onClick={() => onSort(sortKey)}
       title={`Urutkan berdasarkan ${label}`}
-      className={`inline-flex items-center gap-1 rounded px-1 -mx-1 hover:bg-slate-200/60 focus-visible:outline-2 focus-visible:outline-sky-500 ${active ? "text-slate-900" : ""}`}
+      className={`inline-flex items-center gap-1 rounded px-1 -mx-1 hover:bg-slate-200/60 focus-visible:outline-2 focus-visible:outline-brand-500 ${active ? "text-brand-900" : ""}`}
     >
       {label}
       <Icon className={`h-3.5 w-3.5 ${active ? "" : "opacity-40"}`} aria-hidden />

@@ -92,7 +92,7 @@ export function HistoryManager({
   }
 
   return (
-    <Card className="border-sky-100 shadow-sm">
+    <Card className="border-brand-100 shadow-sm">
       <CardHeader className="border-b bg-slate-50/50 py-3">
         <CardTitle className="text-base">History Rekap Tersimpan ({rows.length})</CardTitle>
       </CardHeader>

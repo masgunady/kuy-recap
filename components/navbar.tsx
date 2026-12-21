@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 import {
   Sheet,
@@ -13,7 +14,6 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import Image from "next/image";
 import { logoutAction } from "@/app/actions/auth-actions";
 
 export function Navbar({
@@ -34,8 +34,8 @@ export function Navbar({
     {
       href: "/",
       label: "Cross System Mode",
-      color: "text-sky-400",
-      bg: "bg-sky-400",
+      color: "text-brand-400",
+      bg: "bg-brand-400",
     },
     ...(canViewHistory
       ? [{ href: "/history", label: "History Rekap", color: "text-slate-600", bg: "bg-slate-500" }]
@@ -55,18 +55,14 @@ export function Navbar({
   const otherRoutes = routes.filter((r) => r.href !== pathname);
 
   return (
-    <nav className="border-b bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60">
-      <div className="container mx-auto flex h-16 items-center justify-between px-4">
-        <Link href="/" aria-label="Kembali ke beranda" className="flex items-center gap-2">
-          <Image
-            src="/apps-logo.png"
-            alt="RiCap Logo"
-            width={0}
-            height={0}
-            sizes="100vw"
-            style={{ width: "110px", height: "auto" }} // Mengunci lebar, tinggi auto
-            priority
-          />
+    <nav className="sticky top-0 z-20 border-b border-line bg-white">
+      <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between px-6">
+        <Link href="/" aria-label="Kembali ke beranda" className="flex items-center gap-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600">
+          <Image src="/ricap-logo.svg" alt="" width={36} height={36} unoptimized className="h-9 w-9 rounded-md shadow-sm" priority />
+          <div className="flex flex-col">
+            <span className="font-headline text-base font-semibold leading-none text-brand-900">RiCap</span>
+            <span className="text-xs font-semibold leading-tight text-ink-soft">Peruri Recap</span>
+          </div>
         </Link>
 
         {/* 3. Hubungkan state 'open' ke Sheet */}

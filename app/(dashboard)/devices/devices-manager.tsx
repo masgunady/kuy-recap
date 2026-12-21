@@ -175,10 +175,10 @@ function LineSection({ lines }: { lines: LineRow[] }) {
   }
 
   return (
-    <Card className="border-sky-100 shadow-sm">
+    <Card className="border-brand-100 shadow-sm">
       <CardHeader className="flex flex-row items-center justify-between border-b bg-slate-50/50 py-3">
         <CardTitle className="text-base">Line ({lines.length})</CardTitle>
-        <Button size="sm" onClick={startAdd} className="bg-sky-600 hover:bg-sky-700 text-white">
+        <Button size="sm" onClick={startAdd} className="bg-brand-600 hover:bg-brand-700 text-white">
           Tambah Line
         </Button>
       </CardHeader>
@@ -214,7 +214,7 @@ function LineSection({ lines }: { lines: LineRow[] }) {
                   <ErrorBox message={open ? error : null} />
                   <DialogFooter>
                     <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={pending}>Batal</Button>
-                    <Button type="submit" disabled={pending} className="bg-sky-600 hover:bg-sky-700 text-white">
+                    <Button type="submit" disabled={pending} className="bg-brand-600 hover:bg-brand-700 text-white">
                       {pending ? "Menyimpan…" : editing ? "Simpan" : "Tambah Line"}
                     </Button>
                   </DialogFooter>
@@ -364,10 +364,10 @@ function DeviceSection({ lines, devices }: { lines: LineRow[]; devices: DeviceRo
   }, [hasMore, visible]);
 
   return (
-    <Card className="border-sky-100 shadow-sm">
+    <Card className="border-brand-100 shadow-sm">
       <CardHeader className="flex flex-row items-center justify-between border-b bg-slate-50/50 py-3">
         <CardTitle className="text-base">Device/Perangkat Absensi ({devices.length})</CardTitle>
-        <Button size="sm" onClick={startAdd} className="bg-sky-600 hover:bg-sky-700 text-white">
+        <Button size="sm" onClick={startAdd} className="bg-brand-600 hover:bg-brand-700 text-white">
           Tambah Device
         </Button>
       </CardHeader>
@@ -400,7 +400,7 @@ function DeviceSection({ lines, devices }: { lines: LineRow[]; devices: DeviceRo
                   <TableCell className="text-xs">
                     {d.doorName}
                     {d.isMobile && (
-                      <span className="ml-1.5 rounded bg-violet-100 px-1.5 py-0.5 text-[10px] font-semibold text-violet-700" title="Line dipilih per rekap">
+                      <span className="ml-1.5 rounded bg-ungu-100 px-1.5 py-0.5 text-[10px] font-semibold text-ungu-700" title="Line dipilih per rekap">
                         Bergerak
                       </span>
                     )}
@@ -503,7 +503,7 @@ function DeviceSection({ lines, devices }: { lines: LineRow[]; devices: DeviceRo
                 <ErrorBox message={open ? error : null} />
                 <DialogFooter>
                   <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={pending}>Batal</Button>
-                  <Button type="submit" disabled={pending} className="bg-sky-600 hover:bg-sky-700 text-white">
+                  <Button type="submit" disabled={pending} className="bg-brand-600 hover:bg-brand-700 text-white">
                     {pending ? "Menyimpan…" : editing ? "Simpan" : "Tambah Device"}
                   </Button>
                 </DialogFooter>

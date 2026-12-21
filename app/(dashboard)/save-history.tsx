@@ -78,7 +78,7 @@ export function SaveToHistory({ processed }: { processed: ProcessedInput }) {
 
   return (
     <>
-      <Button onClick={openDialog} variant="outline" className="border-sky-300 text-sky-700">
+      <Button onClick={openDialog} variant="outline" className="rounded-[10px] border-line bg-white font-semibold text-brand-700 hover:border-brand-600 hover:bg-[#E1E0FF]">
         <History className="mr-2 h-4 w-4" />
         Simpan ke history
       </Button>
@@ -100,7 +100,7 @@ export function SaveToHistory({ processed }: { processed: ProcessedInput }) {
               </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setOpen(false)}>Tutup</Button>
-                <Button asChild className="bg-sky-600 text-white hover:bg-sky-700">
+                <Button asChild className="bg-brand-600 text-white hover:bg-brand-700">
                   <Link href={`/history/${savedId}`}>Lihat di history</Link>
                 </Button>
               </DialogFooter>
@@ -159,7 +159,7 @@ export function SaveToHistory({ processed }: { processed: ProcessedInput }) {
                     {pending ? "Menyimpan…" : "Tetap simpan"}
                   </Button>
                 ) : (
-                  <Button type="submit" disabled={pending || !from || !to} className="bg-sky-600 text-white hover:bg-sky-700">
+                  <Button type="submit" disabled={pending || !from || !to} className="bg-brand-600 text-white hover:bg-brand-700">
                     {pending ? "Menyimpan…" : "Simpan"}
                   </Button>
                 )}

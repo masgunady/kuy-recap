@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  
+  <rect width="512" height="512" fill="#3639DF" />
+
+  
+  <path d="M126 244 L126 122 L256 68 L386 122 L386 196" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="square" stroke-linejoin="miter" />
+  <path d="M164 374 C192 402 222 414 250 420" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="butt" />
+  <path d="M342 368 C356 350 368 330 374 308" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="butt" />
+
+  
+  <circle cx="256" cy="182" r="40" fill="#D4BCFE" />
+  <polygon points="236,208 276,208 294,292 218,292" fill="#D4BCFE" />
+
+  
+  
+  <path d="M84 156 Q124 166 164 164 L164 204 Q124 206 84 196 Z" fill="#B1B1EF" />
+
+  
+  <path d="M52 246 Q114 270 176 266 L176 376 Q114 380 52 356 Z" fill="#B1B1EF" />
+
+  
+  <path d="M132 394 Q152 404 172 402 L172 448 Q152 450 132 440 Z" fill="#B1B1EF" />
+
+  
+  <path d="M412 132 Q436 128 458 118 L458 158 Q436 168 412 172 Z" fill="#D4BCFE" />
+
+  
+  <path d="M346 226 Q408 220 460 198 L460 308 Q408 330 346 334 Z" fill="#D4BCFE" />
+
+  
+  <path d="M276 392 Q334 394 390 380 L390 422 Q334 436 276 434 Z" fill="#D4BCFE" />
+</svg>

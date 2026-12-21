@@ -5,10 +5,34 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  /* Palet standar PERURI */
+  --color-brand-50: #F0F0FD;
+  --color-brand-100: #E3E3FB;
+  --color-brand-200: #C9C9F7;
+  --color-brand-300: #B1B1EF;
+  --color-brand-400: #8B8BF0;
+  --color-brand-500: #6366F2;
+  --color-brand-600: #3639DF;
+  --color-brand-700: #262EAC;
+  --color-brand-800: #1E2892;
+  --color-brand-900: #101444;
+  --color-ungu-50: #F8F0FF;
+  --color-ungu-100: #EFE2FF;
+  --color-ungu-200: #D4BCFE;
+  --color-ungu-500: #D861FF;
+  --color-ungu-600: #A94FCB;
+  --color-ungu-700: #83409F;
+  --color-ungu-800: #582E70;
+  --color-ungu-900: #3F2054;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-headline: var(--font-space-grotesk), var(--font-geist-sans), sans-serif;
+  --color-canvas: #F7F6FD;
+  --color-surface-low: #F4F2FF;
+  --color-line: #D0CEE8;
+  --color-ink-soft: #454566;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -51,8 +75,8 @@
   --radius: 0.625rem;
 
   /* Background & Foreground tetap */
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --background: #F7F6FD;
+  --foreground: #101444;
 
   /* Pastikan Card & Popover berwarna putih solid (tidak transparan) */
   --card: oklch(1 0 0);
@@ -60,42 +84,42 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
 
-  /* UBAH KE CYAN-400 (OKLCH untuk Cyan 400 sekitar L:0.78 C:0.13 H:215) */
-  --primary: oklch(0.789 0.125 211.83);
-  --primary-foreground: oklch(0.985 0 0);
+  /* Biru PERURI */
+  --primary: #3639DF;
+  --primary-foreground: #FFFFFF;
 
   /* Warna Aksen/Secondary yang lebih soft cyan */
-  --secondary: oklch(0.96 0.03 211);
-  --secondary-foreground: oklch(0.205 0 0);
+  --secondary: #F0F0FD;
+  --secondary-foreground: #1E2892;
 
   --muted: oklch(0.97 0 0);
   --muted-foreground: oklch(0.556 0 0);
 
   /* Accent untuk hover dsb */
-  --accent: oklch(0.92 0.06 211);
-  --accent-foreground: oklch(0.205 0 0);
+  --accent: #E3E3FB;
+  --accent-foreground: #1E2892;
 
   --destructive: oklch(0.577 0.245 27.325);
 
   /* Border & Ring disesuaikan ke Cyan */
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.789 0.125 211.83);
+  --border: #D0CEE8;
+  --input: #D0CEE8;
+  --ring: #3639DF;
 
   /* Chart & Sidebar biarkan default atau sesuaikan nanti */
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
+  --chart-1: #3639DF;
+  --chart-2: #D861FF;
+  --chart-3: #1E2892;
+  --chart-4: #8B8BF0;
+  --chart-5: #83409F;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.789 0.125 211.83);
+  --sidebar-primary: #3639DF;
   --sidebar-primary-foreground: oklch(0.985 0 0);
   --sidebar-accent: oklch(0.97 0 0);
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.789 0.125 211.83);
+  --sidebar-ring: #3639DF;
 }
 
 .dark {

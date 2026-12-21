@@ -1,9 +1,9 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { AuthBrand } from "@/components/auth-brand";
 import { PageBackground } from "@/components/page-background";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { loginAction } from "@/app/actions/auth-actions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,15 +23,7 @@ export default function LoginPage() {
         }`}
       >
         <CardHeader className="items-center gap-4">
-          <Image
-            src="/apps-logo.png"
-            alt="RiCap Logo"
-            width={0}
-            height={0}
-            sizes="100vw"
-            style={{ width: "140px", height: "auto" }}
-            priority
-          />
+          <AuthBrand />
           <CardTitle>Masuk</CardTitle>
         </CardHeader>
         <CardContent>

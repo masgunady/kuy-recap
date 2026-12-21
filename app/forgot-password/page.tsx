@@ -1,8 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
+import { AuthBrand } from "@/components/auth-brand";
 import { PageBackground } from "@/components/page-background";
-import Image from "next/image";
 import Link from "next/link";
 import { requestResetAction } from "@/app/actions/password-reset-actions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,7 +17,7 @@ export default function ForgotPasswordPage() {
       <PageBackground variant="login" />
       <Card className="w-full max-w-sm animate-in fade-in-0 slide-in-from-bottom-2 duration-500 motion-reduce:animate-none">
         <CardHeader className="items-center gap-4">
-          <Image src="/apps-logo.png" alt="RiCap Logo" width={0} height={0} sizes="100vw" style={{ width: "140px", height: "auto" }} priority />
+          <AuthBrand />
           <CardTitle>Lupa password</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">

@@ -1,5 +1,5 @@
 import { Navbar } from "@/components/navbar";
-import { PageBackground } from "@/components/page-background";
+import { GridWatermark } from "@/components/grid-watermark";
 import { Footer } from "@/components/footer";
 import { redirect } from "next/navigation";
 import { requireAccess } from "@/lib/auth/guard";
@@ -16,14 +16,14 @@ export default async function DashboardLayout({
 
   return (
     <div className="relative flex min-h-screen flex-col">
-      <PageBackground variant="dashboard" />
+      <GridWatermark />
       <Navbar
         canViewHistory={can(access.role, "history")}
         canManageDevices={can(access.role, "manage_devices")}
         canManageEmployees={can(access.role, "manage_employees")}
         canManageUsers={can(access.role, "manage_users")}
       />
-      <div className="flex-1 container mx-auto">{children}</div>
+      <div className="flex-1 w-full">{children}</div>
       <Footer />
     </div>
   );

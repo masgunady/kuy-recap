@@ -200,7 +200,7 @@ function ImportDialog({ open, onClose }: { open: boolean; onClose: () => void })
             <Button
               disabled={pending || !file}
               onClick={() => call(() => previewEmployeeImportAction(body()), setPreview)}
-              className="bg-sky-600 hover:bg-sky-700 text-white"
+              className="bg-brand-600 hover:bg-brand-700 text-white"
             >
               {pending ? "Memeriksa…" : "Pratinjau"}
             </Button>
@@ -217,7 +217,7 @@ function ImportDialog({ open, onClose }: { open: boolean; onClose: () => void })
                   },
                 )
               }
-              className="bg-sky-600 hover:bg-sky-700 text-white"
+              className="bg-brand-600 hover:bg-brand-700 text-white"
             >
               {pending ? "Menyimpan…" : "Terapkan"}
             </Button>
@@ -316,13 +316,13 @@ export function EmployeesManager({ employees }: { employees: EmployeeRow[] }) {
   }, [hasMore, visible]);
 
   return (
-    <Card className="border-sky-100 shadow-sm">
+    <Card className="border-brand-100 shadow-sm">
       <CardHeader className="flex flex-row items-center justify-between border-b bg-slate-50/50 py-3">
         <CardTitle className="text-base">
           Anggota Divisi Pengamanan ({employees.length}, aktif {activeCount})
         </CardTitle>
         <div className="space-x-2">
-          <Button size="sm" onClick={startAdd} className="bg-sky-600 hover:bg-sky-700 text-white">
+          <Button size="sm" onClick={startAdd} className="bg-brand-600 hover:bg-brand-700 text-white">
             Tambah Karyawan
           </Button>
         </div>
@@ -469,7 +469,7 @@ export function EmployeesManager({ employees }: { employees: EmployeeRow[] }) {
                 <ErrorBox message={open ? error : null} />
                 <DialogFooter>
                   <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={pending}>Batal</Button>
-                  <Button type="submit" disabled={pending} className="bg-sky-600 hover:bg-sky-700 text-white">
+                  <Button type="submit" disabled={pending} className="bg-brand-600 hover:bg-brand-700 text-white">
                     {pending ? "Menyimpan…" : editing ? "Simpan" : "Tambah Karyawan"}
                   </Button>
                 </DialogFooter>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import { AuthBrand } from "@/components/auth-brand";
 import { PageBackground } from "@/components/page-background";
-import Image from "next/image";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,7 +20,7 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
       <PageBackground variant="login" />
       <Card className="w-full max-w-sm animate-in fade-in-0 slide-in-from-bottom-2 duration-500 motion-reduce:animate-none">
         <CardHeader className="items-center gap-4">
-          <Image src="/apps-logo.png" alt="RiCap Logo" width={0} height={0} sizes="100vw" style={{ width: "140px", height: "auto" }} priority />
+          <AuthBrand />
           <CardTitle>Atur password baru</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">

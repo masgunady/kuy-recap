@@ -34,7 +34,7 @@ export function MobileReaderPanel({
     <Dialog open={popupOpen} onOpenChange={setPopupOpen}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-violet-800">
+          <DialogTitle className="flex items-center gap-2 text-ungu-800">
             <Smartphone className="h-5 w-5" />
             Terdeteksi Absensi dengan READER MOBILE
           </DialogTitle>
@@ -58,14 +58,14 @@ export function MobileReaderPanel({
               setPopupOpen(false);
               onApply(popupChoice);
             }}
-            className="bg-violet-600 text-white hover:bg-violet-700"
+            className="bg-ungu-600 text-white hover:bg-ungu-700"
           >
             Tentukan Lokasi
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
-    <div className="rounded-lg border border-violet-200 bg-violet-50 p-4 text-sm text-violet-900 sm:col-span-2">
+    <div className="rounded-lg border border-ungu-200 bg-ungu-50 p-4 text-sm text-ungu-900 sm:col-span-2">
       <div className="flex items-center gap-2 font-semibold">
         <Smartphone className="h-4 w-4" />
         Perangkat bergerak dipakai: {usage.map((u) => u.doorName).join(", ")}
@@ -79,7 +79,7 @@ export function MobileReaderPanel({
         <NativeSelect
           wrapperClassName="w-56"
           aria-label="Line untuk perangkat bergerak"
-          className="h-8 bg-white text-xs focus-visible:ring-violet-500"
+          className="h-8 bg-white text-xs focus-visible:ring-ungu-500"
           value={choice}
           onChange={(e) => setChoice(e.target.value)}
           disabled={busy}
@@ -89,7 +89,7 @@ export function MobileReaderPanel({
             <option key={n} value={n}>{n}</option>
           ))}
         </NativeSelect>
-        <Button size="sm" disabled={busy || choice === applied} onClick={() => onApply(choice)} className="h-8 bg-violet-600 text-white hover:bg-violet-700">
+        <Button size="sm" disabled={busy || choice === applied} onClick={() => onApply(choice)} className="h-8 bg-ungu-600 text-white hover:bg-ungu-700">
           Hitung ulang
         </Button>
         {applied && <span className="text-xs">Saat ini dihitung di: <strong>{applied}</strong></span>}

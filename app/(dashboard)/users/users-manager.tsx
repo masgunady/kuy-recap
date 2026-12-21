@@ -49,7 +49,7 @@ const fmtDate = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeZone
 
 function Notice({ message, tone }: { message: string | null; tone: "error" | "info" }) {
   if (!message) return null;
-  const cls = tone === "error" ? "border-red-200 bg-red-50 text-red-700" : "border-sky-200 bg-sky-50 text-sky-800";
+  const cls = tone === "error" ? "border-red-200 bg-red-50 text-red-700" : "border-brand-200 bg-brand-50 text-brand-800";
   return (
     <div role={tone === "error" ? "alert" : "status"} className={`rounded-md border p-2 text-sm ${cls}`}>
       {message}
@@ -121,12 +121,12 @@ export function UsersManager({ users, currentUserId }: { users: UserRow[]; curre
   const modalError = dlg ? error : null;
 
   return (
-    <Card className="border-sky-100 shadow-sm">
+    <Card className="border-brand-100 shadow-sm">
       <CardHeader className="flex flex-row items-center justify-between gap-2 border-b bg-slate-50/50 py-3">
         <CardTitle className="text-base">
           User Pengelola Aplikasi ({users.length}, admin aktif {activeAdmins})
         </CardTitle>
-        <Button size="sm" onClick={() => open({ kind: "add" })} className="bg-sky-600 hover:bg-sky-700 text-white">
+        <Button size="sm" onClick={() => open({ kind: "add" })} className="bg-brand-600 hover:bg-brand-700 text-white">
           Tambah User
         </Button>
       </CardHeader>
@@ -250,7 +250,7 @@ export function UsersManager({ users, currentUserId }: { users: UserRow[]; curre
             <Notice message={dlg?.kind === "add" ? modalError : null} tone="error" />
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setDlg(null)} disabled={pending}>Batal</Button>
-              <Button type="submit" disabled={pending} className="bg-sky-600 hover:bg-sky-700 text-white">
+              <Button type="submit" disabled={pending} className="bg-brand-600 hover:bg-brand-700 text-white">
                 {pending ? "Membuat…" : "Buat & kirim undangan"}
               </Button>
             </DialogFooter>
@@ -281,7 +281,7 @@ export function UsersManager({ users, currentUserId }: { users: UserRow[]; curre
             <Button
               disabled={pending || (dlg?.kind === "role" && dlg.user.role === newRole)}
               onClick={() => dlg?.kind === "role" && run(() => setUserRoleAction(dlg.user.id, newRole), `Role ${dlg.user.name} diubah menjadi ${ROLE_LABEL[newRole]}.`)}
-              className="bg-sky-600 hover:bg-sky-700 text-white"
+              className="bg-brand-600 hover:bg-brand-700 text-white"
             >
               {pending ? "Menyimpan…" : "Simpan"}
             </Button>
@@ -314,7 +314,7 @@ export function UsersManager({ users, currentUserId }: { users: UserRow[]; curre
             <Notice message={dlg?.kind === "np" ? modalError : null} tone="error" />
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setDlg(null)} disabled={pending}>Batal</Button>
-              <Button type="submit" disabled={pending} className="bg-sky-600 hover:bg-sky-700 text-white">
+              <Button type="submit" disabled={pending} className="bg-brand-600 hover:bg-brand-700 text-white">
                 {pending ? "Menyimpan…" : "Simpan"}
               </Button>
             </DialogFooter>
@@ -362,7 +362,7 @@ export function UsersManager({ users, currentUserId }: { users: UserRow[]; curre
             <Button
               disabled={pending}
               onClick={() => dlg?.kind === "mail" && run(() => sendUserAccessEmailAction(dlg.user.id), `Email dikirim ke ${dlg.user.name}.`)}
-              className="bg-sky-600 hover:bg-sky-700 text-white"
+              className="bg-brand-600 hover:bg-brand-700 text-white"
             >
               {pending ? "Mengirim…" : "Kirim email"}
             </Button>

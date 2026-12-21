@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/table";
 import {
   Users,
-  CheckSquare,
+  ShieldCheck,
   Loader2,
   FileText,
   Layers,
@@ -114,41 +114,41 @@ export default function KonsolidasiPage() {
   };
 
   return (
-    <main className="flex-1 space-y-6 md:space-y-8 p-4 md:p-8 pt-6 w-full max-w-7xl mx-auto overflow-x-hidden">
+    <main className="relative z-10 mx-auto flex w-full max-w-[1120px] flex-1 flex-col gap-6 overflow-x-hidden px-6 py-8">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl md:text-3xl font-bold tracking-tight">
-          Ri<span className="text-sky-500">Cap</span> (Cross-System)
+        <h2 className="font-headline text-[28px] font-bold leading-9 tracking-tight text-brand-900">
+          <span className="text-brand-600">RiCap</span> (Cross-System)
         </h2>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2 w-full">
+      <div className="grid w-full items-stretch gap-6 md:grid-cols-2">
         {/* INPUT FILE FR */}
-        <Card className="border-sky-100 shadow-sm w-full h-fit">
-          <CardHeader className="pb-4">
-            <CardTitle className="text-base md:text-lg flex items-center gap-2">
-              <span className="bg-cyan-100 text-cyan-700 px-2 py-1 rounded text-xs">
+        <Card className="h-full gap-4 rounded-2xl border border-line bg-white p-6 shadow-sm">
+          <CardHeader className="gap-3 px-0">
+            <CardTitle className="flex items-center gap-2 text-base font-semibold text-brand-900">
+              <span className="rounded-sm bg-[#E1E0FF] px-2 py-1 text-xs font-semibold text-brand-900">
                 Mesin 1
               </span>
               Data Absensi FR
             </CardTitle>
             {fileFr ? (
-              <div className="flex items-center gap-2 mt-2 text-sm text-muted-foreground bg-sky-50 p-2 rounded-md border border-sky-100">
-                <FileText className="h-4 w-4 text-sky-500" />
-                <span className="truncate flex-1 font-medium text-slate-700">
+              <div className="flex items-center gap-2 rounded-[10px] border border-line bg-surface-low px-4 py-2.5 text-sm">
+                <FileText className="h-[18px] w-[18px] shrink-0 text-brand-600" />
+                <span className="flex-1 truncate font-mono text-[13px] font-medium text-brand-900">
                   {fileFr.name}
                 </span>
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground mt-1">
+              <p className="text-sm text-ink-soft">
                 Belum ada file FR
               </p>
             )}
           </CardHeader>
-          <CardContent>
-            <div className="group relative flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-sky-200 p-6 transition-colors hover:bg-sky-50/50 w-full min-h-[120px] text-center overflow-hidden">
+          <CardContent className="flex flex-1 flex-col px-0">
+            <div className="group relative flex min-h-[120px] w-full flex-1 flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-brand-300 bg-surface-low p-6 text-center transition-colors hover:border-brand-600 hover:bg-[#E1E0FF]">
               <div className="flex flex-col items-center justify-center pointer-events-none z-10">
-                <UploadCloud className="mb-2 h-6 w-6 text-sky-400 group-hover:scale-110 transition-transform duration-200" />
-                <p className="text-xs font-medium text-sky-600">
+                <UploadCloud className="mb-1 h-[26px] w-[26px] text-brand-600 group-hover:scale-110 transition-transform duration-200" />
+                <p className="text-xs font-semibold text-brand-700">
                   Klik / Drop file FR (.csv)
                 </p>
               </div>
@@ -167,32 +167,32 @@ export default function KonsolidasiPage() {
         </Card>
 
         {/* INPUT FILE BIOSTAR */}
-        <Card className="border-sky-100 shadow-sm w-full h-fit">
-          <CardHeader className="pb-4">
-            <CardTitle className="text-base md:text-lg flex items-center gap-2">
-              <span className="bg-teal-100 text-teal-700 px-2 py-1 rounded text-xs">
+        <Card className="h-full gap-4 rounded-2xl border border-line bg-white p-6 shadow-sm">
+          <CardHeader className="gap-3 px-0">
+            <CardTitle className="flex items-center gap-2 text-base font-semibold text-brand-900">
+              <span className="rounded-sm bg-[#F5EBFF] px-2 py-1 text-xs font-semibold text-[#39194D]">
                 Mesin 2
               </span>
               Data Absensi Biostar
             </CardTitle>
             {fileBiostar ? (
-              <div className="flex items-center gap-2 mt-2 text-sm text-muted-foreground bg-sky-50 p-2 rounded-md border border-sky-100">
-                <FileText className="h-4 w-4 text-sky-500" />
-                <span className="truncate flex-1 font-medium text-slate-700">
+              <div className="flex items-center gap-2 rounded-[10px] border border-line bg-surface-low px-4 py-2.5 text-sm">
+                <FileText className="h-[18px] w-[18px] shrink-0 text-ungu-800" />
+                <span className="flex-1 truncate font-mono text-[13px] font-medium text-brand-900">
                   {fileBiostar.name}
                 </span>
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground mt-1">
+              <p className="text-sm text-ink-soft">
                 Belum ada file Biostar
               </p>
             )}
           </CardHeader>
-          <CardContent>
-            <div className="group relative flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-sky-200 p-6 transition-colors hover:bg-sky-50/50 w-full min-h-[120px] text-center overflow-hidden">
+          <CardContent className="flex flex-1 flex-col px-0">
+            <div className="group relative flex min-h-[120px] w-full flex-1 flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-ungu-200 bg-[#F5EBFF]/40 p-6 text-center transition-colors hover:border-ungu-800 hover:bg-[#F5EBFF]">
               <div className="flex flex-col items-center justify-center pointer-events-none z-10">
-                <UploadCloud className="mb-2 h-6 w-6 text-sky-400 group-hover:scale-110 transition-transform duration-200" />
-                <p className="text-xs font-medium text-sky-600">
+                <UploadCloud className="mb-1 h-[26px] w-[26px] text-ungu-800 group-hover:scale-110 transition-transform duration-200" />
+                <p className="text-xs font-semibold text-ungu-800">
                   Klik / Drop file Biostar (.csv)
                 </p>
               </div>
@@ -212,19 +212,19 @@ export default function KonsolidasiPage() {
       </div>
 
       {/* RENTANG WAKTU KUSTOM & TOMBOL PROSES */}
-      <div className="relative flex flex-col items-center w-full my-6 p-6 bg-slate-50 border border-sky-100 rounded-xl shadow-sm">
+      <div className="relative flex w-full flex-col items-center rounded-2xl border border-line bg-white p-6 shadow-sm">
         <div className="w-full md:w-2/3 mb-6">
           {/* LABEL RENTANG WAKTU */}
           <div className="flex items-center justify-center gap-2 mb-4">
-            <Label className="text-sm font-semibold flex items-center gap-2">
-              <Clock className="h-4 w-4 text-sky-500" />
+            <Label className="flex items-center gap-2 text-base font-semibold text-brand-900">
+              <Clock className="h-5 w-5 text-brand-600" />
               Tentukan Rentang Waktu Ricap
             </Label>
           </div>
 
           <div className="flex items-center justify-center gap-4">
             <div className="flex-1">
-              <Label className="text-xs text-muted-foreground mb-1 block text-center">
+              <Label className="text-xs font-semibold text-ink-soft mb-1 block text-center">
                 Dari Jam
               </Label>
               <Input
@@ -232,12 +232,12 @@ export default function KonsolidasiPage() {
                 value={startTime}
                 onChange={(e) => setStartTime(e.target.value)}
                 disabled={isPending}
-                className="text-center bg-white border-sky-200 focus-visible:ring-sky-500"
+                className="rounded-[10px] border-line bg-white text-center font-mono text-[13px] font-medium tabular-nums text-brand-900 focus-visible:border-brand-600 focus-visible:ring-[#E1E0FF]"
               />
             </div>
-            <ArrowRight className="h-5 w-5 text-slate-400 mt-5" />
+            <ArrowRight className="mt-5 h-5 w-5 text-ink-soft" />
             <div className="flex-1">
-              <Label className="text-xs text-muted-foreground mb-1 block text-center">
+              <Label className="text-xs font-semibold text-ink-soft mb-1 block text-center">
                 Sampai Jam
               </Label>
               <Input
@@ -245,7 +245,7 @@ export default function KonsolidasiPage() {
                 value={endTime}
                 onChange={(e) => setEndTime(e.target.value)}
                 disabled={isPending}
-                className="text-center bg-white border-sky-200 focus-visible:ring-sky-500"
+                className="rounded-[10px] border-line bg-white text-center font-mono text-[13px] font-medium tabular-nums text-brand-900 focus-visible:border-brand-600 focus-visible:ring-[#E1E0FF]"
               />
             </div>
           </div>
@@ -262,7 +262,7 @@ export default function KonsolidasiPage() {
             !fileFr || !fileBiostar || !startTime || !endTime || isPending
           }
           size="lg"
-          className="bg-sky-600 hover:bg-sky-700 text-white w-full md:w-1/3 shadow-md h-12 text-md transition-all"
+          className="h-11 w-full rounded-[10px] bg-brand-600 px-8 text-sm font-semibold text-white transition-colors hover:bg-brand-800 active:bg-brand-900 md:w-auto"
         >
           {isPending ? (
             <>
@@ -271,7 +271,7 @@ export default function KonsolidasiPage() {
             </>
           ) : (
             <>
-              <Layers className="mr-2 h-5 w-5" />
+              <Layers className="mr-2 h-[18px] w-[18px]" />
               Proses Rekap Waktu
             </>
           )}
@@ -289,7 +289,7 @@ export default function KonsolidasiPage() {
 
       {/* AREA HASIL REKAPITULASI */}
       {stats && (
-        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mt-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 animate-in fade-in slide-in-from-bottom-4 duration-500">
           {processed && (
             <div className="flex justify-end sm:col-span-2">
               <SaveToHistory processed={processed} />
@@ -315,46 +315,46 @@ export default function KonsolidasiPage() {
           />
 
           {/* CARD 1: TOTAL SELURUH KARYAWAN */}
-          <Card className="bg-cyan-500 text-white shadow-sm w-full">
-            <CardHeader className="pb-2 border-b border-cyan-400/30">
-              <CardTitle className="text-sm font-semibold uppercase flex items-center justify-between">
+          <Card className="h-full justify-between gap-6 rounded-2xl border border-brand-600/20 bg-brand-300 p-6 text-brand-900 shadow-sm">
+            <CardHeader className="px-0">
+              <CardTitle className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider">
                 <span className="flex items-center gap-2">
-                  <Users className="h-4 w-4" />
+                  <Users className="h-5 w-5 text-brand-800" />
                   Total Pegawai In/Masuk
                 </span>
-                <span className="text-[10px] bg-cyan-700 px-2 py-1 rounded opacity-90 border border-cyan-600">
+                <span className="rounded-sm bg-brand-600 px-2 py-1 font-mono text-[13px] font-medium tabular-nums normal-case tracking-normal text-white">
                   {activeRangeLabel}
                 </span>
               </CardTitle>
             </CardHeader>
-            <CardContent className="pt-4">
-              <div className="text-4xl font-bold mb-4">
+            <CardContent className="flex flex-col gap-6 px-0">
+              <div className="flex items-center gap-2 font-headline text-[40px] font-bold leading-[48px] tracking-tight tabular-nums">
                 {stats.totalHadir.toLocaleString()}{" "}
-                <span className="text-sm font-normal opacity-75">Orang</span>
+                <span className="font-sans text-base font-semibold tracking-normal text-brand-800">Orang</span>
               </div>
-              <div className={`grid gap-4 bg-cyan-600/50 p-3 rounded-lg text-sm ${stats.hadirBelumDitentukan > 0 ? "grid-cols-3" : "grid-cols-2"}`}>
+              <div className={`grid gap-4 rounded-xl border border-line bg-white/80 p-4 text-sm ${stats.hadirBelumDitentukan > 0 ? "grid-cols-3" : "grid-cols-2"}`}>
                 <div>
-                  <div className="opacity-75 mb-1 flex items-center gap-1">
-                    <MapPin className="h-3 w-3" /> Jakarta
+                  <div className="mb-1 flex items-center gap-1 text-xs font-semibold text-brand-800">
+                    <MapPin className="h-4 w-4" /> Jakarta
                   </div>
-                  <div className="font-bold text-xl">
+                  <div className="font-headline text-xl font-semibold tabular-nums text-brand-900">
                     {stats.hadirJakarta.toLocaleString()}
                   </div>
                 </div>
                 <div>
-                  <div className="opacity-75 mb-1 flex items-center gap-1">
-                    <MapPin className="h-3 w-3" /> Karawang
+                  <div className="mb-1 flex items-center gap-1 text-xs font-semibold text-brand-800">
+                    <MapPin className="h-4 w-4" /> Karawang
                   </div>
-                  <div className="font-bold text-xl">
+                  <div className="font-headline text-xl font-semibold tabular-nums text-brand-900">
                     {stats.hadirKarawang.toLocaleString()}
                   </div>
                 </div>
                 {stats.hadirBelumDitentukan > 0 && (
                   <div>
-                    <div className="opacity-75 mb-1 flex items-center gap-1">
-                      <MapPin className="h-3 w-3" /> Belum ditentukan
+                    <div className="mb-1 flex items-center gap-1 text-xs font-semibold text-brand-800">
+                      <MapPin className="h-4 w-4" /> Belum ditentukan
                     </div>
-                    <div className="font-bold text-xl">
+                    <div className="font-headline text-xl font-semibold tabular-nums text-brand-900">
                       {stats.hadirBelumDitentukan.toLocaleString()}
                     </div>
                   </div>
@@ -364,46 +364,46 @@ export default function KonsolidasiPage() {
           </Card>
 
           {/* CARD 2: TOTAL DIVISI PENGAMANAN */}
-          <Card className="bg-teal-500 text-white shadow-sm w-full">
-            <CardHeader className="pb-2 border-b border-teal-400/30">
-              <CardTitle className="text-sm font-semibold uppercase flex items-center justify-between">
+          <Card className="h-full justify-between gap-6 rounded-2xl border border-ungu-800/20 bg-ungu-200 p-6 text-brand-900 shadow-sm">
+            <CardHeader className="px-0">
+              <CardTitle className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider">
                 <span className="flex items-center gap-2">
-                  <CheckSquare className="h-4 w-4" />
+                  <ShieldCheck className="h-5 w-5 text-ungu-800" />
                   Divisi Pengamanan
                 </span>
-                <span className="text-[10px] bg-teal-700 px-2 py-1 rounded opacity-90 border border-teal-600">
+                <span className="rounded-sm bg-ungu-800 px-2 py-1 font-mono text-[13px] font-medium tabular-nums normal-case tracking-normal text-white">
                   {activeRangeLabel}
                 </span>
               </CardTitle>
             </CardHeader>
-            <CardContent className="pt-4">
-              <div className="text-4xl font-bold mb-4">
+            <CardContent className="flex flex-col gap-6 px-0">
+              <div className="flex items-center gap-2 font-headline text-[40px] font-bold leading-[48px] tracking-tight tabular-nums">
                 {stats.totalSecurity.toLocaleString()}{" "}
-                <span className="text-sm font-normal opacity-75">Personil</span>
+                <span className="font-sans text-base font-semibold tracking-normal text-ungu-800">Personil</span>
               </div>
-              <div className={`grid gap-4 bg-teal-600/50 p-3 rounded-lg text-sm ${stats.securityBelumDitentukan > 0 ? "grid-cols-3" : "grid-cols-2"}`}>
+              <div className={`grid gap-4 rounded-xl border border-line bg-white/80 p-4 text-sm ${stats.securityBelumDitentukan > 0 ? "grid-cols-3" : "grid-cols-2"}`}>
                 <div>
-                  <div className="opacity-75 mb-1 flex items-center gap-1">
-                    <MapPin className="h-3 w-3" /> Jakarta
+                  <div className="mb-1 flex items-center gap-1 text-xs font-semibold text-ungu-800">
+                    <MapPin className="h-4 w-4" /> Jakarta
                   </div>
-                  <div className="font-bold text-xl">
+                  <div className="font-headline text-xl font-semibold tabular-nums text-brand-900">
                     {stats.securityJakarta.toLocaleString()}
                   </div>
                 </div>
                 <div>
-                  <div className="opacity-75 mb-1 flex items-center gap-1">
-                    <MapPin className="h-3 w-3" /> Karawang
+                  <div className="mb-1 flex items-center gap-1 text-xs font-semibold text-ungu-800">
+                    <MapPin className="h-4 w-4" /> Karawang
                   </div>
-                  <div className="font-bold text-xl">
+                  <div className="font-headline text-xl font-semibold tabular-nums text-brand-900">
                     {stats.securityKarawang.toLocaleString()}
                   </div>
                 </div>
                 {stats.securityBelumDitentukan > 0 && (
                   <div>
-                    <div className="opacity-75 mb-1 flex items-center gap-1">
-                      <MapPin className="h-3 w-3" /> Belum ditentukan
+                    <div className="mb-1 flex items-center gap-1 text-xs font-semibold text-ungu-800">
+                      <MapPin className="h-4 w-4" /> Belum ditentukan
                     </div>
-                    <div className="font-bold text-xl">
+                    <div className="font-headline text-xl font-semibold tabular-nums text-brand-900">
                       {stats.securityBelumDitentukan.toLocaleString()}
                     </div>
                   </div>
@@ -413,25 +413,28 @@ export default function KonsolidasiPage() {
           </Card>
 
           {/* TABEL REKAP PER-LINE */}
-          <Card className="border-sky-100 shadow-sm md:col-span-2 w-full overflow-hidden mt-2">
-            <CardHeader className="border-b bg-slate-50/50 py-3">
-              <CardTitle className="text-sm flex items-center gap-2">
-                <Layers className="h-4 w-4 text-sky-500" />
-                Jumlah Hadir Per-Line Operasional (Waktu: {activeRangeLabel})
+          <Card className="w-full gap-4 overflow-hidden md:col-span-2 rounded-2xl border border-line bg-white p-6 shadow-sm">
+            <CardHeader className="border-b border-line px-0 pb-3">
+              <CardTitle className="flex items-center gap-2 text-base font-semibold text-brand-900">
+                <Layers className="h-5 w-5 text-brand-600" />
+                <span>
+                  Jumlah Hadir Per-Line Operasional (Waktu:{" "}
+                  <span className="font-mono text-[13px] font-medium tabular-nums text-brand-700">{activeRangeLabel}</span>)
+                </span>
               </CardTitle>
             </CardHeader>
             <CardContent className="p-0">
               <div className="w-full overflow-x-auto">
                 <Table className="w-full min-w-[360px]">
-                  <TableHeader className="bg-slate-50">
+                  <TableHeader>
                     <TableRow>
-                      <TableHead className="font-semibold w-14 pl-6 text-xs md:text-sm whitespace-nowrap">
+                      <TableHead className="font-semibold w-16 pl-4 text-xs font-semibold text-ink-soft whitespace-nowrap">
                         No
                       </TableHead>
-                      <TableHead className="font-semibold text-xs md:text-sm whitespace-nowrap">
+                      <TableHead className="text-xs font-semibold text-ink-soft whitespace-nowrap">
                         Area / Line
                       </TableHead>
-                      <TableHead className="font-semibold text-right pr-6 text-xs md:text-sm whitespace-nowrap">
+                      <TableHead className="text-right pr-4 text-xs font-semibold text-ink-soft whitespace-nowrap">
                         Jumlah Pegawai
                       </TableHead>
                     </TableRow>
@@ -440,29 +443,29 @@ export default function KonsolidasiPage() {
                     {stats.lineStats.map((line, i) => (
                       <TableRow
                         key={line.lineName}
-                        className={`hover:bg-sky-100/60 ${i % 2 === 0 ? "bg-white" : "bg-sky-50/70"}`}
+                        className={`border-line/60 hover:bg-brand-100 ${i % 2 === 0 ? "bg-white" : "bg-brand-50"}`}
                       >
-                        <TableCell className="pl-6 text-muted-foreground text-xs md:text-sm">
+                        <TableCell className="pl-4 text-sm text-ink-soft">
                           {i + 1}
                         </TableCell>
                         <TableCell className="min-w-[160px] py-2.5">
-                          <div className="font-medium text-slate-700 text-xs md:text-sm whitespace-nowrap">
+                          <div className="whitespace-nowrap text-sm text-brand-900">
                             {line.lineName}
                           </div>
                         </TableCell>
-                        <TableCell className="text-right pr-6 text-sky-600 font-bold text-sm md:text-base tabular-nums">
+                        <TableCell className="text-right pr-4 font-mono text-[13px] font-medium tabular-nums text-brand-600">
                           {line.total.toLocaleString()}
                         </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
-                  <TableFooter className="bg-slate-50">
+                  <TableFooter className="border-t-2 border-line bg-surface-low">
                     <TableRow>
                       <TableCell />
-                      <TableCell className="font-semibold text-slate-700 text-xs md:text-sm">
+                      <TableCell className="text-sm font-semibold text-brand-900">
                         Total
                       </TableCell>
-                      <TableCell className="text-right pr-6 font-bold text-slate-800 text-sm md:text-base tabular-nums">
+                      <TableCell className="text-right pr-4 font-headline text-base font-semibold tabular-nums text-brand-900">
                         {stats.totalHadir.toLocaleString()}
                       </TableCell>
                     </TableRow>
@@ -476,39 +479,39 @@ export default function KonsolidasiPage() {
           {stats.multiLine.length > 0 && (
             <Card
               id="multi-line"
-              className="border-sky-100 shadow-sm md:col-span-2 w-full overflow-hidden"
+              className="w-full gap-4 overflow-hidden md:col-span-2 rounded-2xl border border-line bg-white p-6 shadow-sm"
             >
-              <CardHeader className="border-b bg-slate-50/50 py-3">
-                <CardTitle className="text-sm flex items-center gap-2">
-                  <Copy className="h-4 w-4 text-sky-500" />
+              <CardHeader className="gap-1 px-0">
+                <CardTitle className="flex items-center gap-2 text-base font-semibold text-brand-900">
+                  <Copy className="h-5 w-5 text-brand-800" />
                   Absen di Lebih dari Satu Line ({stats.multiLine.length} orang)
                 </CardTitle>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-ink-soft">
                   Pegawai berikut tercatat masuk di lebih dari satu Line. Agar
                   tidak terhitung ganda, setiap pegawai hanya dihitung pada Line
                   tempat absen masuk terakhirnya.
                 </p>
               </CardHeader>
-              <CardContent className="p-0 divide-y max-h-[500px] overflow-auto">
-                {stats.multiLine.map((p, idx) => (
+              <CardContent className="max-h-[500px] divide-y divide-line/60 overflow-auto border-t border-line p-0">
+                {stats.multiLine.map((p) => (
                   <details
                     key={p.nik}
-                    className={`group px-6 open:pb-2 ${idx % 2 === 0 ? "bg-white" : "bg-sky-50/70"}`}
+                    className="group px-2 py-1 open:pb-2"
                   >
-                    <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-2 text-xs md:text-sm">
-                      <ChevronDown className="h-4 w-4 text-slate-400 transition-transform group-open:rotate-180" />
-                      <span className="font-mono text-muted-foreground">
+                    <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-2 text-sm">
+                      <ChevronDown className="h-[18px] w-[18px] text-ink-soft transition-transform group-open:rotate-180" />
+                      <span className="font-mono text-[13px] font-medium tabular-nums text-ink-soft">
                         {p.nik}
                       </span>
-                      <span className="font-medium text-slate-700 truncate">
+                      <span className="truncate font-semibold text-brand-900">
                         {p.name || "-"}
                       </span>
                       {p.isSecurity && (
-                        <span className="rounded bg-teal-100 px-1.5 text-[10px] font-semibold text-teal-700">
+                        <span className="rounded-sm bg-[#F5EBFF] px-2 py-0.5 text-xs font-semibold text-[#39194D]">
                           Pengamanan
                         </span>
                       )}
-                      <span className="ml-auto whitespace-nowrap rounded bg-sky-100 px-2 py-0.5 text-[11px] font-semibold text-sky-700">
+                      <span className="ml-auto whitespace-nowrap rounded-sm bg-[#E1E0FF] px-2 py-1 text-xs font-semibold text-brand-900">
                         Dihitung: {p.finalLine}
                       </span>
                     </summary>
@@ -527,7 +530,7 @@ export default function KonsolidasiPage() {
                           return (
                             <TableRow
                               key={i}
-                              className={isFinal ? "bg-sky-50 font-semibold" : ""}
+                              className={isFinal ? "bg-brand-50 font-semibold" : ""}
                             >
                               <TableCell className="text-xs whitespace-nowrap">
                                 {t.time}

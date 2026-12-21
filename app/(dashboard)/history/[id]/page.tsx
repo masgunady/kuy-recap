@@ -42,7 +42,7 @@ export default async function HistoryDetailPage({ params }: { params: Promise<{ 
   } catch (e) {
     console.error("Gagal membaca detail history:", e);
     return (
-      <main className="mx-auto w-full max-w-7xl flex-1 p-4 pt-6 md:p-8">
+      <main className="mx-auto w-full max-w-[1120px] flex-1 px-6 py-8">
         <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
           Gagal membaca data dari database. Muat ulang halaman, atau coba beberapa saat lagi.
         </div>
@@ -52,7 +52,7 @@ export default async function HistoryDetailPage({ params }: { params: Promise<{ 
   if (!d) notFound();
 
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 pt-6 md:p-8">
+    <main className="mx-auto w-full max-w-[1120px] flex-1 space-y-6 px-6 py-8">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-2xl font-bold tracking-tight md:text-3xl">
@@ -65,15 +65,15 @@ export default async function HistoryDetailPage({ params }: { params: Promise<{ 
         </div>
         <div className="flex gap-2">
           <Button asChild variant="outline"><Link href="/history"><ArrowLeft className="mr-1 h-4 w-4" />Kembali</Link></Button>
-          <Button asChild className="bg-sky-600 text-white hover:bg-sky-700">
+          <Button asChild className="bg-brand-600 text-white hover:bg-brand-700">
             <a href={`/history/${d.id}/export`}><Download className="mr-1 h-4 w-4" />Ekspor xlsx</a>
           </Button>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Split label="Total Pegawai In/Masuk" total={d.totalHadir} j={d.hadirJakarta} k={d.hadirKarawang} b={d.hadirBelumDitentukan} tone="bg-cyan-500" />
-        <Split label="Divisi Pengamanan" total={d.totalSecurity} j={d.securityJakarta} k={d.securityKarawang} b={d.securityBelumDitentukan} tone="bg-teal-500" />
+        <Split label="Total Pegawai In/Masuk" total={d.totalHadir} j={d.hadirJakarta} k={d.hadirKarawang} b={d.hadirBelumDitentukan} tone="bg-brand-500" />
+        <Split label="Divisi Pengamanan" total={d.totalSecurity} j={d.securityJakarta} k={d.securityKarawang} b={d.securityBelumDitentukan} tone="bg-ungu-600" />
       </div>
       {d.multiLineCount > 0 && (
         <p className="text-sm text-muted-foreground">
@@ -81,7 +81,7 @@ export default async function HistoryDetailPage({ params }: { params: Promise<{ 
         </p>
       )}
 
-      <Card className="border-sky-100 shadow-sm">
+      <Card className="border-brand-100 shadow-sm">
         <CardHeader className="border-b bg-slate-50/50 py-3"><CardTitle className="text-sm">Jumlah Hadir Per-Line</CardTitle></CardHeader>
         <CardContent className="p-0">
           <Table className="table-fixed">
@@ -94,7 +94,7 @@ export default async function HistoryDetailPage({ params }: { params: Promise<{ 
                 <TableRow key={l.lineName}>
                   <TableCell className="pl-6 text-xs text-muted-foreground">{i + 1}</TableCell>
                   <TableCell className="truncate text-sm" title={l.lineName}>{l.lineName}</TableCell>
-                  <TableCell className="pr-6 text-right font-bold tabular-nums text-sky-600">{l.total.toLocaleString("id-ID")}</TableCell>
+                  <TableCell className="pr-6 text-right font-bold tabular-nums text-brand-600">{l.total.toLocaleString("id-ID")}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

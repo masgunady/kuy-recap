@@ -20,7 +20,7 @@ export default async function HistoryPage() {
   }
 
   return (
-    <main className="flex-1 space-y-6 p-4 md:p-8 pt-6 w-full max-w-7xl mx-auto">
+    <main className="flex-1 space-y-6 px-6 py-8 w-full max-w-[1120px] mx-auto">
       {data ? (
         <HistoryManager rows={data.rows} creators={data.creators} canDelete={can(access.role, "delete_history")} />
       ) : (
