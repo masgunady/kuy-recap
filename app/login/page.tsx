@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { loginAction } from "@/app/actions/auth-actions";
@@ -20,7 +20,11 @@ export default function LoginPage() {
       className="pointer-events-none fixed inset-0 -z-10 bg-cover bg-center bg-no-repeat opacity-35"
       style={{ backgroundImage: "url(/peruri.jpg)" }}
     />
-      <Card className="w-full max-w-sm">
+      <Card
+        className={`w-full max-w-sm animate-in fade-in-0 slide-in-from-bottom-2 duration-500 motion-reduce:animate-none transition-all ${
+          pending ? "scale-[0.98] opacity-60 blur-[1px]" : ""
+        }`}
+      >
         <CardHeader className="items-center gap-4">
           <Image
             src="/apps-logo.png"
@@ -65,10 +69,25 @@ export default function LoginPage() {
               </Link>
             </div>
             {state?.error && <p role="alert" className="text-sm text-red-600">{state.error}</p>}
-            <Button type="submit" disabled={pending}>{pending ? "Memproses..." : "Masuk"}</Button>
+            <Button type="submit" disabled={pending}>
+              {pending && <Loader2 className="h-4 w-4 animate-spin" />}
+              {pending ? "Memproses..." : "Masuk"}
+            </Button>
           </form>
         </CardContent>
       </Card>
+      {/* Tetap tampil sampai redirect ke halaman tujuan selesai, jadi tidak ada lompatan mendadak. */}
+      {pending && (
+        <div
+          role="status"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-background/50 backdrop-blur-sm animate-in fade-in-0 duration-300"
+        >
+          <div className="flex items-center gap-3 rounded-full border bg-background px-5 py-3 text-sm shadow-lg">
+            <Loader2 className="h-4 w-4 animate-spin text-primary" />
+            Menyiapkan dashboard…
+          </div>
+        </div>
+      )}
     </main>
   );
 }

@@ -21,7 +21,7 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
         className="pointer-events-none fixed inset-0 -z-10 bg-cover bg-center bg-no-repeat opacity-35"
         style={{ backgroundImage: "url(/peruri.jpg)" }}
       />
-      <Card className="w-full max-w-sm">
+      <Card className="w-full max-w-sm animate-in fade-in-0 slide-in-from-bottom-2 duration-500 motion-reduce:animate-none">
         <CardHeader className="items-center gap-4">
           <Image src="/apps-logo.png" alt="RiCap Logo" width={0} height={0} sizes="100vw" style={{ width: "140px", height: "auto" }} priority />
           <CardTitle>Atur password baru</CardTitle>
